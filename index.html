@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Base Orbit 3D — Your Base Wallet, In Orbit</title>
+<meta name="description" content="A read-only 3D Base mainnet wallet activity tracker. Real onchain data, an original activity score, a DJ mascot and a synthesized Base anthem. Base has no official points programme. Built by @Novelp99.">
+<meta name="theme-color" content="#0000ff">
+<style>
+:root{
+  --blue:#0000ff; --blue2:#2b4bff; --cyan:#38e1ff; --ice:#cfe6ff; --violet:#7c5cff;
+  --ink:#02021c; --glass:rgba(16,24,92,.46); --glass2:rgba(38,62,190,.28);
+  --line:rgba(140,190,255,.28); --text:#f2f7ff; --muted:#a9bde8; --good:#43ffc2; --warn:#ffd166;
+  --beat:.46875s;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;overflow-x:hidden}
+html,body{max-width:100%;overflow-x:clip}
+body{margin:0;overflow-x:hidden;background:#010114;color:var(--text);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background-image:
+    radial-gradient(900px 600px at 85% -5%,rgba(0,0,255,.55),transparent 60%),
+    radial-gradient(800px 560px at -10% 25%,rgba(56,225,255,.20),transparent 60%),
+    radial-gradient(900px 700px at 50% 115%,rgba(124,92,255,.30),transparent 62%),
+    linear-gradient(180deg,#020230 0%,#010114 45%,#03031f 100%);
+  min-height:100vh}
+a{color:var(--cyan)}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.nebula{position:fixed;border-radius:50%;filter:blur(60px);z-index:0;pointer-events:none;opacity:.55}
+.n1{width:46vmax;height:46vmax;background:#0000ff;top:-18vmax;right:-14vmax;animation:drift 18s ease-in-out infinite alternate}
+.n2{width:34vmax;height:34vmax;background:#0077ff;bottom:-14vmax;left:-12vmax;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-6vmax,5vmax) scale(1.15)}}
+.wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 16px 70px}
+body.locked{overflow:hidden}
+#site{opacity:0;transform:scale(.96) translateY(30px);filter:blur(8px)}
+body.entered #site{opacity:1;transform:none;filter:none;transition:opacity .9s ease,transform 1s cubic-bezier(.16,1.2,.3,1),filter .9s}
+
+/* ---------- SPLASH ---------- */
+#splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px 18px;cursor:pointer;overflow:hidden;
+  background:radial-gradient(700px 500px at 50% 32%,rgba(0,0,255,.65),transparent 65%),
+             radial-gradient(500px 400px at 85% 90%,rgba(56,225,255,.22),transparent 60%),
+             linear-gradient(180deg,rgba(2,2,48,.88),rgba(1,1,20,.96));
+  transition:opacity .8s ease,transform .8s ease,visibility .8s}
+#splash.gone{opacity:0;transform:scale(1.12);visibility:hidden;pointer-events:none}
+.splash-kicker{letter-spacing:.42em;font-size:11px;font-weight:800;color:var(--cyan);text-transform:uppercase;animation:riseIn .8s both}
+.splash-title{font-size:clamp(38px,10vw,84px);line-height:.92;margin:10px 0 2px;font-weight:950;letter-spacing:-.035em;
+  background:linear-gradient(180deg,#fff 15%,#9fc6ff 48%,#2b4bff 78%,#38e1ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 28px rgba(0,0,255,.65));animation:riseIn .8s .08s both}
+.splash-sub{color:var(--muted);font-weight:650;margin:6px 0 0;animation:riseIn .8s .16s both}
+@keyframes riseIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.splash-stage{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,4vw,44px);margin:8px 0 2px;min-height:215px}
+#enterBtn{position:relative;border:0;cursor:pointer;color:#fff;font:inherit;font-weight:950;letter-spacing:.14em;
+  font-size:clamp(15px,4.4vw,20px);padding:20px 38px;border-radius:999px;margin-top:14px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#5d7bff,#0000ff 55%,#0000b8);
+  box-shadow:0 18px 50px rgba(0,0,255,.65),0 4px 0 #00006e,inset 0 2px 0 rgba(255,255,255,.55),inset 0 -10px 22px rgba(0,0,90,.55);
+  animation:enterPulse 1.875s ease-in-out infinite}
+#enterBtn::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:34%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{0%{left:-35%}55%,100%{left:115%}}
+@keyframes enterPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.splash-credit{margin-top:18px;font-size:16px;font-weight:800;color:var(--ice);animation:riseIn .8s .3s both}
+.splash-credit a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(20,34,130,.55);backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,255,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.splash-credit a b{color:var(--cyan)}
+.splash-note{margin-top:12px;font-size:12.5px;color:var(--muted);max-width:460px;line-height:1.5}
+
+/* ---------- 3D COIN ---------- */
+.coin-scene{position:relative;width:190px;height:190px;perspective:900px;flex:0 0 auto}
+.coin-scene.big{width:230px;height:230px}
+.orbit{position:absolute;inset:-8%;border:2px solid rgba(96,180,255,.45);border-radius:50%;transform:rotateX(72deg) rotateZ(-14deg);
+  box-shadow:0 0 24px rgba(56,225,255,.25),inset 0 0 24px rgba(0,0,255,.3);animation:orbitSpin 9s linear infinite;pointer-events:none}
+.orbit.o2{inset:-17%;border-color:rgba(124,92,255,.4);animation-duration:15s;animation-direction:reverse}
+@keyframes orbitSpin{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
+.moon{position:absolute;width:18px;height:18px;border-radius:50%;top:-9px;left:50%;
+  background:radial-gradient(circle at 32% 28%,#fff,#6fd8ff 45%,#0000ff 80%);box-shadow:0 0 18px #38e1ff}
+.coin-float{position:absolute;inset:9%;animation:floaty 3.6s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes floaty{0%,100%{transform:translateY(7px)}50%{transform:translateY(-11px)}}
+.coin{position:absolute;inset:0;transform-style:preserve-3d;animation:coinSpin 7s cubic-bezier(.45,.05,.55,.95) infinite;cursor:pointer}
+.coin.burst-spin{animation:coinBurst 1.1s cubic-bezier(.16,1.3,.3,1)}
+@keyframes coinSpin{0%{transform:rotateY(-24deg) rotateX(6deg)}50%{transform:rotateY(156deg) rotateX(-6deg)}100%{transform:rotateY(336deg) rotateX(6deg)}}
+@keyframes coinBurst{0%{transform:rotateY(0) scale(1)}55%{transform:rotateY(560deg) scale(1.18)}100%{transform:rotateY(720deg) scale(1)}}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 30% 22%,#7d95ff 0%,#2438ff 34%,#0000ff 58%,#00008f 100%);
+  box-shadow:inset 0 0 0 3px rgba(190,220,255,.65),inset 0 -22px 38px rgba(0,0,70,.65),inset 0 18px 30px rgba(255,255,255,.35),0 26px 60px rgba(0,0,255,.55)}
+.face.back{transform:rotateY(180deg)}
+.face::before{content:"";position:absolute;inset:5.5%;border-radius:50%;border:2px dashed rgba(200,228,255,.5)}
+.face::after{content:"";position:absolute;inset:-30% auto -30% -25%;width:32%;transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:shine 3.4s ease-in-out infinite}
+.edge{position:absolute;inset:1.5%;border-radius:50%;background:linear-gradient(90deg,#00006e,#3d5bff,#0000a8,#6f8bff,#00006e);
+  transform:translateZ(-9px);box-shadow:0 20px 50px rgba(0,0,255,.5)}
+.edge.e2{transform:translateZ(0)} .edge.e3{transform:translateZ(9px)}
+.face.front{transform:translateZ(11px)} .face.back{transform:rotateY(180deg) translateZ(11px)}
+.base-mark{width:66%;height:66%;filter:drop-shadow(0 6px 12px rgba(0,0,80,.55));position:relative;z-index:2}
+.coin-shadow{position:absolute;left:14%;right:14%;bottom:-4%;height:20px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,255,.75),transparent 70%);filter:blur(6px);animation:shadowPulse 3.6s ease-in-out infinite}
+@keyframes shadowPulse{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.78);opacity:.55}}
+
+/* ---------- MASCOT ---------- */
+.mascot-box{position:relative;flex:0 0 auto;text-align:center}
+.mascot{width:clamp(150px,34vw,215px);height:auto;overflow:visible;cursor:pointer;filter:drop-shadow(0 20px 30px rgba(0,0,255,.5))}
+.mascot .body-g{animation:floaty 3s ease-in-out infinite;transform-origin:110px 120px}
+.mascot .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.mascot .arm-r{transform-origin:168px 118px;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+.mascot .arm-l{transform-origin:52px 118px}
+.mascot .radar{opacity:0;transform-origin:110px 34px}
+.mascot .pupil{transition:transform .2s}
+body.scanning .mascot .radar{opacity:1;animation:radarSpin 1s linear infinite}
+body.scanning .mascot .pupil{animation:eyeScan .7s ease-in-out infinite alternate}
+body.scanning .mascot .body-g{animation:scanBob .5s ease-in-out infinite alternate}
+@keyframes radarSpin{to{transform:rotate(360deg)}}
+@keyframes eyeScan{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@keyframes scanBob{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
+body.celebrating .mascot .body-g{animation:celebrate .55s cubic-bezier(.16,1.4,.3,1) infinite alternate}
+body.celebrating .mascot .arm-r{animation:wave .35s ease-in-out infinite}
+@keyframes celebrate{from{transform:translateY(4px) scale(1,.96)}to{transform:translateY(-20px) scale(.98,1.04) rotate(3deg)}}
+body.music-on .mascot .body-g{animation:dance calc(var(--beat)*2) ease-in-out infinite}
+body.music-on .mascot .head-g{animation:headBob var(--beat) ease-in-out infinite alternate;transform-origin:110px 95px}
+body.music-on .mascot .arm-r{animation:djArm calc(var(--beat)*2) ease-in-out infinite}
+body.music-on .mascot .arm-l{animation:djArmL calc(var(--beat)*2) ease-in-out infinite}
+body.music-on .mascot .disc{animation:radarSpin 1.875s linear infinite;transform-box:fill-box;transform-origin:center}
+body.music-on .coin-float{animation:beatBounce var(--beat) ease-in-out infinite alternate}
+@keyframes dance{0%,100%{transform:translateY(5px) rotate(-3deg)}25%{transform:translateY(-13px) rotate(0)}50%{transform:translateY(5px) rotate(3deg)}75%{transform:translateY(-13px)}}
+@keyframes headBob{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(3px)}}
+@keyframes djArm{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-34deg)}}
+@keyframes djArmL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(10deg)}}
+@keyframes beatBounce{from{transform:translateY(6px) scale(1)}to{transform:translateY(-9px) scale(1.025)}}
+.mascot.jump{animation:mascotJump .8s cubic-bezier(.16,1.5,.3,1)}
+@keyframes mascotJump{0%{transform:none}35%{transform:translateY(-34px) rotate(-7deg) scale(1.06)}65%{transform:translateY(0) rotate(6deg) scale(.96,1.05)}100%{transform:none}}
+.bubble{position:relative;max-width:290px;margin:2px auto 0;background:rgba(240,248,255,.96);color:#07115c;font-weight:800;
+  font-size:14px;line-height:1.4;padding:12px 16px;border-radius:20px;box-shadow:0 16px 38px rgba(0,0,80,.45);min-height:48px;
+  display:flex;align-items:center;justify-content:center;transition:transform .25s}
+.bubble::before{content:"";position:absolute;top:-8px;left:50%;width:18px;height:18px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:4px}
+.bubble.pop{animation:bubblePop .45s cubic-bezier(.16,1.6,.3,1)}
+@keyframes bubblePop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+
+/* ---------- HEADER / HERO ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 6px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:-.02em;font-size:19px}
+.brand .mini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:radial-gradient(circle at 30% 25%,#6f8bff,#0000ff 60%,#00008a);box-shadow:0 8px 22px rgba(0,0,255,.6),inset 0 2px 4px rgba(255,255,255,.6)}
+.brand .mini svg{width:27px;height:27px}
+.brand small{display:block;font-size:10.5px;letter-spacing:.28em;color:var(--cyan);font-weight:850}
+.nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#fff;font-weight:850;font-size:13.5px;
+  padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);cursor:pointer;font-family:inherit}
+.pill:hover{border-color:var(--cyan)}
+#musicBtn{background:linear-gradient(180deg,#405dff,#0000d6);box-shadow:0 10px 26px rgba(0,0,255,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:20px;align-items:center;padding:26px 0 8px}
+.kicker{letter-spacing:.36em;font-size:11px;font-weight:900;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(44px,8.5vw,84px);line-height:.9;letter-spacing:-.04em;margin:12px 0;font-weight:950}
+h1 .grad{background:linear-gradient(92deg,#fff,#8fc2ff 35%,#3d5bff 68%,#38e1ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 26px rgba(0,0,255,.55))}
+.lede{color:var(--muted);font-size:17px;line-height:1.65;max-width:560px;font-weight:600}
+.lede b{color:#fff}
+.truth{display:flex;gap:12px;margin-top:18px;padding:15px 17px;border-radius:18px;border:1px solid rgba(255,209,102,.45);
+  background:linear-gradient(135deg,rgba(255,209,102,.13),rgba(0,0,255,.16));line-height:1.55;font-size:14px;font-weight:650}
+.truth b{color:var(--warn)}
+.hero-stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.stage-row{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%}
+
+/* DJ deck */
+.dj{width:100%;max-width:520px;margin:18px auto 0;padding:16px 18px 14px;border-radius:24px;position:relative;overflow:hidden}
+.glass{background:linear-gradient(150deg,rgba(70,110,255,.24),rgba(10,16,80,.52) 55%,rgba(56,225,255,.10));
+  border:1px solid var(--line);backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px rgba(0,0,40,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+.dj-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;letter-spacing:.24em;font-weight:900;color:var(--cyan)}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#5a6cae;display:inline-block;margin-right:6px}
+body.music-on .live-dot{background:var(--good);box-shadow:0 0 14px var(--good);animation:enterPulse var(--beat) infinite}
+#sectionLabel{text-align:center;font-size:11px;letter-spacing:.3em;font-weight:900;color:var(--muted);text-transform:uppercase}
+#eq{display:flex;align-items:flex-end;gap:3px;height:58px;margin-top:12px}
+#eq i{flex:1;min-height:4px;border-radius:4px 4px 2px 2px;height:8%;
+  background:linear-gradient(180deg,#fff,#38e1ff 30%,#0000ff 75%,#7c5cff);box-shadow:0 0 12px rgba(56,225,255,.45)}
+.dj-controls{display:flex;gap:9px;justify-content:center;margin-top:13px;flex-wrap:wrap}
+
+/* ---------- CARDS / SEARCH ---------- */
+.card{border-radius:28px;padding:24px;position:relative;transform-style:preserve-3d;will-change:transform}
+.search-card{margin:26px 0 0;padding:26px}
+.search-card h2,.sec-title{margin:0 0 6px;font-size:clamp(24px,5vw,34px);letter-spacing:-.03em;font-weight:950}
+.sub{color:var(--muted);line-height:1.6;font-weight:600;margin:0}
+.search-row{display:flex;gap:11px;margin-top:18px;flex-wrap:wrap}
+#addrInput{flex:1 1 300px;min-width:0;font:inherit;font-size:16px;font-weight:700;color:#fff;padding:18px 20px;border-radius:18px;
+  border:1.5px solid var(--line);background:rgba(2,4,40,.72);outline:none;box-shadow:inset 0 3px 14px rgba(0,0,0,.5)}
+#addrInput:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(56,225,255,.18),inset 0 3px 14px rgba(0,0,0,.5)}
+#addrInput::placeholder{color:#7186c4}
+.btn{position:relative;overflow:hidden;border:0;cursor:pointer;font:inherit;font-weight:950;color:#fff;border-radius:18px;
+  padding:17px 24px;font-size:15.5px;background:linear-gradient(180deg,#5d7bff,#0000ff 55%,#0000b0);
+  box-shadow:0 16px 38px rgba(0,0,255,.55),0 4px 0 #00006e,inset 0 2px 0 rgba(255,255,255,.55);transition:transform .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 8px 22px rgba(0,0,255,.5),0 1px 0 #00006e}
+.btn.ghost{background:rgba(24,40,150,.55);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.cyan{background:linear-gradient(180deg,#6ff0ff,#0098ff 60%,#0000ff);color:#001a4d}
+.btn:disabled{opacity:.55;cursor:wait}
+.hints{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12px;font-weight:800;color:var(--muted);border:1px solid rgba(140,190,255,.2);padding:6px 11px;border-radius:999px}
+#status{display:none;margin-top:18px;padding:16px 18px;border-radius:18px;line-height:1.6;font-weight:700;font-size:14.5px}
+#status.show{display:block}
+#status.err{background:rgba(255,70,110,.14);border:1px solid rgba(255,120,160,.5)}
+#status.info{background:rgba(56,225,255,.10);border:1px solid rgba(56,225,255,.4)}
+#status.warn{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.5)}
+.spinner{width:18px;height:18px;border-radius:50%;border:3px solid rgba(140,190,255,.3);border-top-color:var(--cyan);
+  display:inline-block;vertical-align:-3px;margin-right:9px;animation:radarSpin .7s linear infinite}
+#results{display:none}
+#results.show{display:block}
+.reveal{opacity:0;transform:translateY(34px) rotateX(7deg) scale(.97)}
+.reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .85s cubic-bezier(.16,1.15,.3,1)}
+.score-grid{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:18px}
+.score-card{text-align:center;overflow:hidden}
+.score-card::before{content:"";position:absolute;inset:-40% -20% auto;height:65%;
+  background:radial-gradient(ellipse,rgba(0,0,255,.85),transparent 68%);pointer-events:none}
+.ring-box{position:relative;width:225px;height:225px;margin:8px auto 2px}
+.ring-box svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(120,170,255,.16);stroke-width:15}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:15;stroke-linecap:round;
+  stroke-dasharray:596.9;stroke-dashoffset:596.9;transition:stroke-dashoffset 1.6s cubic-bezier(.16,1,.3,1);
+  filter:drop-shadow(0 0 12px rgba(56,225,255,.8))}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#scoreNum{font-size:70px;font-weight:950;letter-spacing:-.05em;line-height:1;text-shadow:0 8px 30px rgba(0,0,255,.8)}
+.ring-center small{letter-spacing:.26em;font-size:10px;font-weight:900;color:var(--cyan)}
+#tier{font-size:24px;font-weight:950;letter-spacing:-.02em;margin-top:6px}
+#scoreMode{color:var(--warn);font-size:12.5px;font-weight:850;line-height:1.5;margin-top:6px;min-height:18px}
+.addr-line{word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+  background:rgba(2,4,40,.65);border:1px solid var(--line);padding:12px 14px;border-radius:14px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.actions .btn{padding:13px 17px;font-size:13.5px;border-radius:14px}
+.bar-row{margin:15px 0}
+.bar-top{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:850}
+.bar-top span:last-child{color:var(--cyan)}
+.bar{height:12px;border-radius:99px;background:rgba(2,4,40,.8);border:1px solid rgba(140,190,255,.18);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;position:relative;
+  background:linear-gradient(90deg,#0000ff,#2b6bff,#38e1ff,#fff);box-shadow:0 0 16px rgba(56,225,255,.7);
+  transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.stat{border-radius:22px;padding:19px;min-height:126px;position:relative;overflow:hidden;cursor:pointer}
+.stat::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-45px;top:-45px;
+  background:radial-gradient(circle,rgba(56,225,255,.35),transparent 70%)}
+.stat .ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-weight:950;font-size:15px;color:#fff;
+  background:linear-gradient(150deg,#5d7bff,#0000ff 65%,#00008a);box-shadow:0 10px 22px rgba(0,0,255,.5),inset 0 1px 0 rgba(255,255,255,.6);
+  transform:rotate(-5deg)}
+.stat .v{font-size:clamp(22px,4vw,30px);font-weight:950;letter-spacing:-.035em;margin-top:12px;word-break:break-word;line-height:1.05}
+.stat .l{color:var(--muted);font-size:12px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;margin-top:6px;line-height:1.45}
+.stat .note{color:var(--warn);font-size:11.5px;font-weight:800;margin-top:5px;line-height:1.4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.row-item{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px solid rgba(140,190,255,.13)}
+.row-item:last-child{border-bottom:0}
+.token-orb{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:950;font-size:13px;color:#fff;
+  background:radial-gradient(circle at 30% 25%,#8fd8ff,#2450ff 52%,#00008a);box-shadow:0 10px 22px rgba(0,0,255,.5),inset 0 2px 5px rgba(255,255,255,.65)}
+.row-item .main{flex:1;min-width:0}
+.row-item .t{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-item .s{color:var(--muted);font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row-item .amt{font-weight:950;text-align:right;word-break:break-word}
+.empty{color:var(--muted);line-height:1.65;font-weight:650;padding:14px 2px}
+.method{margin-top:18px;line-height:1.75;color:var(--muted);font-weight:600;font-size:14.5px}
+.method b,.method h3{color:#fff}
+.method h3{margin:20px 0 4px}
+.method ul{margin:6px 0;padding-left:20px}
+code{color:var(--cyan);font-size:.92em;word-break:break-all}
+
+/* link cards + footer */
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.link-card{display:block;text-decoration:none;color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden;
+  transition:transform .3s cubic-bezier(.16,1.3,.3,1),border-color .3s}
+.link-card:hover{transform:translateY(-8px) rotate(-1deg);border-color:var(--cyan)}
+.link-card .orb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:950;font-size:20px;
+  background:radial-gradient(circle at 30% 24%,#8fb4ff,#0000ff 58%,#000078);
+  box-shadow:0 16px 34px rgba(0,0,255,.6),inset 0 2px 6px rgba(255,255,255,.7);animation:floaty 3.4s ease-in-out infinite}
+.link-card:nth-child(2) .orb{animation-delay:.5s}.link-card:nth-child(3) .orb{animation-delay:1s}.link-card:nth-child(4) .orb{animation-delay:1.5s}
+.link-card h3{margin:16px 0 5px;font-size:18px;letter-spacing:-.02em}
+.link-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;font-weight:650}
+.link-card .go{margin-top:14px;color:var(--cyan);font-weight:950;font-size:13px;letter-spacing:.06em}
+footer{text-align:center;padding:44px 10px 8px;color:var(--muted);line-height:1.8;font-size:14px;font-weight:650}
+footer .big-credit{font-size:21px;color:#fff;font-weight:950;letter-spacing:-.02em}
+footer a{font-weight:900;text-decoration:none}
+
+/* click FX (visual only — no click sounds anywhere) */
+.fx-layer{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;border:3px solid rgba(56,225,255,.95);
+  box-shadow:0 0 30px rgba(56,225,255,.8),inset 0 0 30px rgba(0,0,255,.7);transform:translate(-50%,-50%);
+  animation:rippleOut .75s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes rippleOut{from{width:8px;height:8px;opacity:1}to{width:230px;height:230px;opacity:0}}
+.pulse-ring{position:absolute;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);
+  animation:rippleOut .9s ease-out forwards}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%)}
+.confetto{position:absolute;width:9px;height:14px;border-radius:3px;top:-20px}
+.fx-flip{animation:fxFlip .7s cubic-bezier(.16,1.3,.3,1)}
+@keyframes fxFlip{0%{transform:none}45%{transform:perspective(700px) rotateY(180deg) scale(1.05)}100%{transform:perspective(700px) rotateY(360deg)}}
+.fx-bounce{animation:fxBounce .7s cubic-bezier(.16,1.6,.3,1)}
+@keyframes fxBounce{0%{transform:none}30%{transform:translateY(-16px) scale(1.04) rotate(-2deg)}60%{transform:translateY(3px) scale(.97,1.04)}100%{transform:none}}
+.fx-glow{animation:fxGlow .8s ease}
+@keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(56,225,255,.95)}100%{box-shadow:0 0 0 26px rgba(56,225,255,0)}}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:90;background:#eef6ff;color:#07115c;
+  font-weight:900;padding:14px 20px;border-radius:999px;box-shadow:0 20px 50px rgba(0,0,60,.55);transition:transform .45s cubic-bezier(.16,1.4,.3,1);
+  max-width:92vw;text-align:center;font-size:14px}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:14px}
+  .score-grid,.two{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .links{grid-template-columns:repeat(2,1fr)}
+  .coin-scene.big{width:190px;height:190px}
+}
+@media(max-width:540px){
+  .wrap{padding:0 12px 56px}.card,.search-card{padding:19px;border-radius:23px}
+  .grid{gap:10px}.stat{padding:15px;min-height:112px}
+  .links{grid-template-columns:1fr}
+  .splash-stage{min-height:180px;gap:0}
+  .coin-scene{width:150px;height:150px}
+  .stage-row .coin-scene.big{width:165px;height:165px}
+  .search-row .btn{flex:1 1 140px}
+  header{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body class="locked">
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="nebula n1"></div><div class="nebula n2"></div>
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<style>
+/* X-post-style bar */
+.xpost{display:block;text-decoration:none;color:#e7e9ea;background:rgba(0,0,0,.86);border:1px solid rgba(231,233,234,.18);
+  border-radius:22px;padding:16px 18px 12px;margin:18px auto 4px;max-width:620px;position:relative;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,40,.6),0 0 0 1px rgba(0,0,255,.25),0 14px 44px rgba(0,0,255,.28);
+  backdrop-filter:blur(14px);transition:transform .3s cubic-bezier(.16,1.3,.3,1),border-color .3s;
+  animation:xpostIn 1s .15s cubic-bezier(.16,1.25,.3,1) both}
+.xpost:hover{transform:translateY(-4px) rotate(-.4deg);border-color:rgba(56,225,255,.65)}
+.xpost::after{content:"";position:absolute;inset:-40% auto -40% -25%;width:26%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(120,190,255,.22),transparent);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes xpostIn{from{opacity:0;transform:translateY(-34px) scale(.94) rotateX(14deg)}to{opacity:1;transform:none}}
+.xpost-head{display:flex;align-items:center;gap:12px}
+.xpost-avatar{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  font-weight:950;font-size:22px;background:radial-gradient(circle at 30% 24%,#7d95ff,#0000ff 58%,#000078);
+  box-shadow:0 8px 22px rgba(0,0,255,.65),inset 0 2px 5px rgba(255,255,255,.7)}
+.xpost-name{font-weight:850;font-size:16.5px;line-height:1.2;display:flex;align-items:center;gap:5px}
+.xpost-handle{color:#71767b;font-size:14.5px;line-height:1.3}
+.xpost-x{margin-left:auto;font-size:22px;font-weight:500;color:#e7e9ea;line-height:1}
+.xpost-text{font-size:clamp(20px,5vw,25px);font-weight:650;letter-spacing:-.01em;margin:13px 2px 10px;line-height:1.3}
+.xpost-meta{color:#71767b;font-size:13px;border-top:1px solid rgba(231,233,234,.12);padding-top:10px}
+.xpost-actions{display:flex;justify-content:space-between;max-width:430px;color:#71767b;padding:9px 4px 2px;font-size:16px}
+.xpost-actions span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.xpost-actions svg{width:18px;height:18px;fill:none;stroke:#71767b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.xpost-actions .liked svg{fill:#f91880;stroke:#f91880;animation:heartBeat 1.875s ease-in-out infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.28)}24%{transform:scale(1)}}
+.splash .xpost,.xpost.compact{margin:14px auto 0;padding:11px 15px 9px;max-width:400px;width:100%;text-align:left}
+.xpost.compact .xpost-text{font-size:18px;margin:8px 2px 4px}
+.xpost.compact .xpost-actions,.xpost.compact .xpost-meta{display:none}
+.xpost.compact .xpost-avatar{width:38px;height:38px;font-size:18px}
+</style>
+
+<style>
+/* PHATAPHATI drop energy — visual only, no lyrics anywhere */
+#trackTitle{min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:clamp(24px,6vw,36px);font-weight:950;letter-spacing:.02em;line-height:1.05;padding:8px 4px 4px;
+  background:linear-gradient(92deg,#fff,#8fc2ff 40%,#3d5bff 72%,#38e1ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 20px rgba(0,0,255,.75))}
+body.drop-on #trackTitle{animation:titlePulse var(--beat) ease-in-out infinite}
+@keyframes titlePulse{0%,100%{transform:scale(1)}18%{transform:scale(1.07) rotate(-.6deg)}}
+body.music-on #site{transition:transform .09s ease-out}
+body.kick-hit #site{transform:scale(1.009) translateY(2px)}
+body.kick-hit .dj{box-shadow:0 0 0 2px rgba(56,225,255,.85),0 24px 80px rgba(0,0,255,.85),inset 0 1px 0 rgba(255,255,255,.4)}
+body.kick-hit .coin-scene{filter:brightness(1.28)}
+body.drop-on .mascot .body-g{animation:danceHard calc(var(--beat)*2) cubic-bezier(.16,1.3,.3,1) infinite}
+body.drop-on .mascot .head-g{animation:headBobHard var(--beat) ease-in-out infinite alternate}
+body.drop-on #eq{height:74px}
+body.drop-on #eq i{box-shadow:0 0 18px rgba(56,225,255,.95)}
+@keyframes danceHard{0%,100%{transform:translateY(8px) rotate(-6deg) scale(1.02,.94)}
+  25%{transform:translateY(-26px) rotate(2deg) scale(.97,1.06)}
+  50%{transform:translateY(8px) rotate(6deg) scale(1.02,.94)}
+  75%{transform:translateY(-26px) rotate(-2deg) scale(.97,1.06)}}
+@keyframes headBobHard{from{transform:rotate(-8deg) translateY(-2px)}to{transform:rotate(8deg) translateY(6px)}}
+@media(prefers-reduced-motion:reduce){body.kick-hit #site{transform:none}}
+</style>
+
+<!-- ============ INTRO SPLASH ============ -->
+<div id="splash" role="button" aria-label="Tap to enter Base Orbit 3D" tabindex="0">
+  <div class="splash-kicker">Base Mainnet &middot; Chain 8453 &middot; Live</div>
+  <div class="splash-title">BASE<br>ORBIT 3D</div>
+  <p class="splash-sub">Your wallet. In orbit. With its own DJ.</p>
+  <div class="splash-stage">
+    <div data-coin></div>
+    <div class="mascot-box"><div data-mascot></div></div>
+  </div>
+  <button id="enterBtn" type="button">TAP TO ENTER BASE</button>
+  <div class="splash-credit">
+    <a id="splashCredit" href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">Built by <b>@Novelp99</b> <span aria-hidden="true">&#8599;</span></a>
+  </div>
+  <a class="xpost compact" data-stop href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer" aria-label="Novelp99 on X: Based On Base">
+    <div class="xpost-head">
+      <div class="xpost-avatar">N</div>
+      <div><div class="xpost-name">Novelp99</div><div class="xpost-handle">@Novelp99</div></div>
+      <div class="xpost-x" aria-hidden="true">&#120143;</div>
+    </div>
+    <div class="xpost-text">Based On Base 🟦</div>
+  </a>
+  <p class="splash-note">Sound on for the full ride — an original DJ anthem made in your browser. No wallet connection, ever. You can mute it any time.</p>
+</div>
+
+<div id="site">
+<div class="wrap">
+
+  <!-- X post bar: first thing inside the site -->
+  <a class="xpost" data-fx="glow" href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer" aria-label="Novelp99 on X: Based On Base">
+    <div class="xpost-head">
+      <div class="xpost-avatar">N</div>
+      <div>
+        <div class="xpost-name">Novelp99
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d9bf0" d="M12 1.7l2.5 2 3.2-.3 1 3 3 1.2-1.2 3 1.2 3-3 1.2-1 3-3.2-.3-2.5 2-2.5-2-3.2.3-1-3-3-1.2L3.5 10 2.3 7l3-1.2 1-3 3.2.3z"/><path fill="#fff" d="M10.6 15.6l-3-3 1.3-1.3 1.7 1.7 4.5-4.5 1.3 1.3z"/></svg>
+        </div>
+        <div class="xpost-handle">@Novelp99</div>
+      </div>
+      <div class="xpost-x" aria-hidden="true">&#120143;</div>
+    </div>
+    <div class="xpost-text">Based On Base 🟦</div>
+    <div class="xpost-meta">Base Orbit 3D &middot; built on Base, for everyone onchain</div>
+    <div class="xpost-actions" aria-hidden="true">
+      <span><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
+      <span class="liked"><svg viewBox="0 0 24 24"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.4C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3 6.9-9 10.9z"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 15v6h14v-6"/></svg></span>
+    </div>
+  </a>
+
+  <header>
+    <div class="brand">
+      <div class="mini" data-mark></div>
+      <div>Base Orbit 3D<small>WALLET IN ORBIT</small></div>
+    </div>
+    <nav class="nav">
+      <a class="pill" data-fx="pulse" href="https://x.com/base" target="_blank" rel="noopener noreferrer">&#120143; Official Base &middot; @base</a>
+      <a class="pill" data-fx="pulse" href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">Built by @Novelp99</a>
+      <button class="pill" id="musicBtn" data-fx="burst" type="button">&#9654; DJ: OFF</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">Read-only &middot; Real data &middot; No wallet connect</div>
+      <h1>Your Base<br>wallet,<br><span class="grad">in orbit.</span></h1>
+      <p class="lede">Drop in any Base address and watch <b>Orbital</b> — our blue DJ astronaut — scan the chain live: transactions, active days, contracts, swaps, bridges, mints and balances, turned into one honest <b>0–100 Base Activity Score</b>.</p>
+      <div class="truth"><span aria-hidden="true" style="font-size:20px">&#9673;</span>
+        <div><b>The honest part first:</b> Base has <b>no official points or airdrop programme</b>. Anyone showing you &ldquo;Base points&rdquo; invented them. The score here is our own, fully documented activity score — nothing more, and it promises nothing.</div>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <div class="stage-row">
+        <div data-coin="big"></div>
+        <div class="mascot-box">
+          <div data-mascot></div>
+          <div class="bubble" id="bubble">Yo! I&rsquo;m Orbital. Give me a Base address and let&rsquo;s fly.</div>
+        </div>
+      </div>
+      <div class="dj glass" aria-label="Orbital the AI DJ">
+        <div class="dj-top"><span><span class="live-dot"></span>ORBITAL &middot; AI DJ</span><span>128 BPM &middot; ORIGINAL</span></div>
+        <div id="trackTitle">BASE ANTHEM</div>
+        <div id="sectionLabel">Instrumental DJ set &middot; synthesized live in your browser</div>
+        <div id="eq" aria-hidden="true"></div>
+        <div class="dj-controls">
+          <button class="btn cyan" id="djPlay" data-fx="burst" type="button" style="padding:13px 20px;font-size:14px">&#9654; Play the Base anthem</button>
+          <button class="btn ghost" id="djMute" data-fx="pulse" type="button" style="padding:13px 18px;font-size:14px">Mute</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card glass search-card" id="searchCard">
+    <h2>Scan a wallet</h2>
+    <p class="sub">Address, ENS name, a Basescan / Blockscout link, or even a transaction hash — Orbital figures it out. Read-only public data only; never paste a private key or seed phrase anywhere, including here.</p>
+    <form class="search-row" id="searchForm">
+      <input id="addrInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+        placeholder="0x…  or  vitalik.eth  or  explorer link  or  tx hash" aria-label="Base address, ENS name, explorer link or transaction hash">
+      <button class="btn" id="checkBtn" data-fx="ripple" type="submit">Enter orbit &#8594;</button>
+      <button class="btn ghost" id="demoBtn" data-fx="confetti" type="button">Try vitalik.eth</button>
+    </form>
+    <div class="hints">
+      <span class="hint">Chain 8453</span><span class="hint">Live RPC + indexer</span>
+      <span class="hint">No sign-up</span><span class="hint">No wallet connection</span><span class="hint">No fake points</span>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <main id="results" aria-live="polite">
+    <div class="score-grid">
+      <section class="card glass score-card reveal tilt">
+        <div class="kicker">Base Activity Score</div>
+        <div class="ring-box">
+          <svg width="225" height="225" viewBox="0 0 225 225">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0000ff"/><stop offset=".55" stop-color="#2b6bff"/>
+              <stop offset=".85" stop-color="#38e1ff"/><stop offset="1" stop-color="#ffffff"/>
+            </linearGradient></defs>
+            <circle class="ring-bg" cx="112.5" cy="112.5" r="95"></circle>
+            <circle class="ring-fg" id="ringFg" cx="112.5" cy="112.5" r="95"></circle>
+          </svg>
+          <div class="ring-center"><div id="scoreNum">0</div><small>OUT OF 100</small></div>
+        </div>
+        <div id="tier">New Orb</div>
+        <div id="scoreMode"></div>
+        <p class="sub" style="font-size:12.5px;margin-top:8px">Our own documented score (see method below). Not Base points — Base has no points programme.</p>
+      </section>
+
+      <section class="card glass reveal tilt">
+        <div class="kicker" id="walletKicker">Wallet</div>
+        <h2 style="font-size:26px;margin:6px 0 12px" id="walletTitle">In orbit</h2>
+        <div class="addr-line" id="addrLine"></div>
+        <div class="actions">
+          <button class="btn ghost" id="copyAddr" data-fx="ripple" type="button">Copy address</button>
+          <button class="btn ghost" id="copyShare" data-fx="burst" type="button">Copy share link</button>
+          <button class="btn ghost" id="recheck" data-fx="flip" type="button">Re-check</button>
+          <button class="btn cyan" id="downloadCard" data-fx="confetti" type="button">Download share card PNG</button>
+          <a class="btn ghost" id="explorerLink" data-fx="pulse" href="https://basescan.org" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">View on Basescan &#8599;</a>
+        </div>
+        <div id="breakdown" style="margin-top:10px"></div>
+      </section>
+    </div>
+
+    <div class="grid" id="statsGrid"></div>
+
+    <div class="two">
+      <section class="card glass reveal tilt">
+        <div class="kicker">Cargo bay</div><h2 style="font-size:25px;margin:6px 0 4px">Top token balances</h2>
+        <p class="sub" style="font-size:13px" id="tokenNote"></p>
+        <div id="tokenList"></div>
+      </section>
+      <section class="card glass reveal tilt">
+        <div class="kicker">Favourite planets</div><h2 style="font-size:25px;margin:6px 0 4px">Most-used contracts</h2>
+        <p class="sub" style="font-size:13px" id="contractNote"></p>
+        <div id="contractList"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="card glass method reveal" id="method">
+    <div class="kicker">No magic, no fake numbers</div>
+    <h2 class="sec-title">Data sources &amp; method</h2>
+    <h3>Where the data comes from</h3>
+    <ul>
+      <li><b>Always live from Base RPC</b> (<code>mainnet.base.org</code>, falling back to <code>base-rpc.publicnode.com</code>): ETH balance, outgoing transaction count (the account nonce), latest block, and transaction-hash lookups.</li>
+      <li><b>History from the public Base Blockscout indexer</b> (<code>base.blockscout.com/api/v2</code>, no key): total transactions, token transfers, gas used, token balances and transaction history. Basescan is linked for viewing, but is not used as a data API here.</li>
+      <li><b>ENS names</b> resolve through <code>api.ensideas.com</code>.</li>
+      <li><b>If the indexer is unreachable</b> (it sometimes blocks or rate-limits), the site does not invent history. It falls back to RPC-only data — balance, outgoing transactions, and three onchain-verified tokens (USDC, WETH, DAI) — says so on screen, and labels the score <b>partial</b>. Missing history is never shown as zero activity.</li>
+    </ul>
+    <h3>Limits you should know</h3>
+    <ul>
+      <li>History is sampled at the <b>most recent 1,000 transactions</b>. For very busy wallets, active days, first-seen date, unique contracts and action counts describe that sample, and the page says when the cap was hit.</li>
+      <li>Swaps, bridges, liquidity and NFT mints are <b>detected by method-name and transaction-type heuristics</b> (for example methods containing <code>swap</code>, <code>bridge</code>, <code>liquidity</code> or <code>mint</code>). They are good estimates, not a perfect protocol-by-protocol decode — some actions will be missed or miscounted.</li>
+      <li>Token balances are shown as token amounts only. No prices are fetched, so no dollar values are guessed.</li>
+    </ul>
+    <h3>The 0–100 Base Activity Score (ours, documented)</h3>
+    <ul>
+      <li><b>With history:</b> Transactions 25 (log scale, full marks around 1,000) &middot; Active days 20 (full around 180 days) &middot; Wallet age 15 (full around 2 years) &middot; Unique contracts 15 (full around 100) &middot; Action diversity 15 (swaps / bridges / liquidity / mints / token transfers present) &middot; Balance &amp; tokens 10.</li>
+      <li><b>RPC-only partial score:</b> Outgoing transactions 60 &middot; ETH balance 20 &middot; Verified tokens held 20. It is labelled partial and is not directly comparable with a full score.</li>
+      <li><b>Tiers:</b> New Orb &middot; Blue Explorer &middot; Orbit Rider &middot; Onchain Star &middot; Base Voyager &middot; Base Legend.</li>
+      <li>Base has <b>no official points, quests score or airdrop programme</b> that this site knows of. This score earns nothing and predicts nothing. It is just a fun, honest mirror of activity.</li>
+    </ul>
+    <h3>The music</h3>
+    <p>Every note is an original track synthesized live with WebAudio in your browser — kick, hats, clap, bass, pads, arpeggio and vocal-chop style synth hooks and a bright supersaw lead at 128 BPM, instrumental only — no lyrics on screen, just the DJ set, the visualizer and Orbital dancing. No external or copyrighted audio, no text-to-speech, and no click sounds at all. Clicks only make things move.</p>
+  </section>
+
+  <section style="margin-top:34px">
+    <div class="kicker">Official &amp; builder links</div>
+    <h2 class="sec-title">Keep flying</h2>
+    <div class="links">
+      <a class="link-card glass reveal" data-fx="bounce" href="https://basescan.org" target="_blank" rel="noopener noreferrer">
+        <div class="orb">&#8982;</div><h3>Base Explorer</h3>
+        <p>Basescan — the Base mainnet explorer. Look up any address, transaction or contract yourself.</p>
+        <div class="go">BASESCAN.ORG &#8599;</div></a>
+      <a class="link-card glass reveal" data-fx="bounce" href="https://x.com/base" target="_blank" rel="noopener noreferrer">
+        <div class="orb">&#120143;</div><h3>Base on X</h3>
+        <p>The official Base account, @base. Announcements straight from the team — not from rumour accounts.</p>
+        <div class="go">X.COM/BASE &#8599;</div></a>
+      <a class="link-card glass reveal" data-fx="bounce" href="https://www.base.org" target="_blank" rel="noopener noreferrer">
+        <div class="orb" data-mark style="font-size:0"></div><h3>Base Official Site</h3>
+        <p>base.org — what Base is, how to build on it, and how to get started onchain.</p>
+        <div class="go">BASE.ORG &#8599;</div></a>
+      <a class="link-card glass reveal" data-fx="confetti" href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">
+        <div class="orb">N</div><h3>The Builder</h3>
+        <p>@Novelp99 built Base Orbit 3D. Based On Base 🟦 — follow along for what flies next.</p>
+        <div class="go">X.COM/NOVELP99 &#8599;</div></a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="big-credit">Built by <a href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">@Novelp99</a> 🟦</div>
+    <div><a href="https://www.base.org" target="_blank" rel="noopener noreferrer">base.org</a> &middot;
+      <a href="https://x.com/base" target="_blank" rel="noopener noreferrer">@base on X</a> &middot;
+      <a href="https://basescan.org" target="_blank" rel="noopener noreferrer">Basescan</a></div>
+    <p style="max-width:720px;margin:12px auto 0">Base Orbit 3D is an unofficial, independent fan-made tool. It is not affiliated with, endorsed by, or connected to Base or Coinbase. Read-only public data only — no wallet connection, no sign-up, no donation ask. Not financial advice. Base has no official points or airdrop programme; the activity score here is ours alone and promises nothing.</p>
+  </footer>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ---------- original logo mark, 3D coin, mascot ---------- */
+function markSVG(cls){
+  return '<svg class="'+(cls||"")+'" viewBox="0 0 100 100" aria-hidden="true">'
+  +'<circle cx="50" cy="50" r="39" fill="#ffffff"/>'
+  +'<rect x="47" y="41.5" width="54" height="17" rx="1.5" fill="#0000e6"/>'
+  +'<circle cx="50" cy="50" r="39" fill="none" stroke="rgba(190,220,255,.55)" stroke-width="1.5"/></svg>';
+}
+function coinHTML(big){
+  return '<div class="coin-scene '+(big?"big":"")+'" aria-hidden="true">'
+  +'<div class="orbit o2"><span class="moon" style="width:12px;height:12px;top:-6px"></span></div>'
+  +'<div class="orbit"><span class="moon"></span></div>'
+  +'<div class="coin-float"><div class="coin" data-coin-el title="Spin me">'
+  +'<div class="edge"></div><div class="edge e2"></div><div class="edge e3"></div>'
+  +'<div class="face front">'+markSVG("base-mark")+'</div>'
+  +'<div class="face back">'+markSVG("base-mark")+'</div>'
+  +'</div></div><div class="coin-shadow"></div></div>';
+}
+function mascotSVG(){
+ return `<svg class="mascot" viewBox="0 0 220 252" role="img" aria-label="Orbital, the blue DJ astronaut mascot">
+ <defs>
+  <radialGradient id="orbG${mascotSVG.n=(mascotSVG.n||0)+1}" cx="35%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#9fdcff"/><stop offset=".38" stop-color="#2b6bff"/>
+    <stop offset=".72" stop-color="#0000ff"/><stop offset="1" stop-color="#00007a"/></radialGradient>
+  <linearGradient id="deckG${mascotSVG.n}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#26347e"/><stop offset="1" stop-color="#070b38"/></linearGradient>
+ </defs>
+ <ellipse cx="110" cy="240" rx="72" ry="9" fill="rgba(0,0,255,.45)"/>
+ <g class="body-g">
+  <g class="radar"><circle cx="110" cy="34" r="24" fill="none" stroke="#38e1ff" stroke-width="2" stroke-dasharray="5 7"/>
+    <line x1="110" y1="34" x2="110" y2="10" stroke="#38e1ff" stroke-width="3" stroke-linecap="round"/></g>
+  <line x1="110" y1="48" x2="110" y2="26" stroke="#8fc2ff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="110" cy="20" r="8" fill="#38e1ff"/><circle cx="107" cy="17" r="2.6" fill="#fff"/>
+  <g class="arm-l"><path d="M58 122 Q28 132 30 164" fill="none" stroke="#1d45ff" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="31" cy="168" r="12" fill="#eaf5ff"/></g>
+  <g class="arm-r"><path d="M162 118 Q196 104 198 74" fill="none" stroke="#1d45ff" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="198" cy="68" r="13" fill="#eaf5ff"/><circle cx="188" cy="54" r="5" fill="#eaf5ff"/><circle cx="200" cy="50" r="5" fill="#eaf5ff"/></g>
+  <path d="M62 196 Q56 128 110 122 Q164 128 158 196 Q110 212 62 196Z" fill="#0a18a8"/>
+  <path d="M74 192 Q72 142 110 138 Q148 142 146 192 Q110 203 74 192Z" fill="#eaf5ff"/>
+  <circle cx="110" cy="166" r="17" fill="#0000ff"/><rect x="108" y="162" width="22" height="8" fill="#eaf5ff"/>
+  <circle cx="84" cy="154" r="4" fill="#38e1ff"/><circle cx="136" cy="154" r="4" fill="#43ffc2"/>
+  <g class="head-g">
+    <circle cx="110" cy="92" r="58" fill="url(#orbG${mascotSVG.n})"/>
+    <circle cx="110" cy="92" r="63" fill="rgba(170,220,255,.13)" stroke="rgba(200,232,255,.85)" stroke-width="3"/>
+    <ellipse cx="86" cy="58" rx="26" ry="12" fill="rgba(255,255,255,.55)" transform="rotate(-24 86 58)"/>
+    <path d="M48 92 Q50 38 110 34 Q170 38 172 92" fill="none" stroke="#101a66" stroke-width="9" stroke-linecap="round"/>
+    <rect x="36" y="80" width="24" height="42" rx="12" fill="#101a66"/>
+    <rect x="160" y="80" width="24" height="42" rx="12" fill="#101a66"/>
+    <rect x="42" y="88" width="12" height="26" rx="6" fill="#38e1ff"/>
+    <rect x="166" y="88" width="12" height="26" rx="6" fill="#38e1ff"/>
+    <g class="eye"><ellipse cx="88" cy="94" rx="12" ry="15" fill="#fff"/>
+      <g class="pupil"><circle cx="89" cy="97" r="7" fill="#05053a"/><circle cx="92" cy="93" r="2.6" fill="#fff"/></g></g>
+    <g class="eye"><ellipse cx="132" cy="94" rx="12" ry="15" fill="#fff"/>
+      <g class="pupil"><circle cx="133" cy="97" r="7" fill="#05053a"/><circle cx="136" cy="93" r="2.6" fill="#fff"/></g></g>
+    <ellipse cx="70" cy="116" rx="9" ry="5" fill="rgba(120,220,255,.75)"/>
+    <ellipse cx="150" cy="116" rx="9" ry="5" fill="rgba(120,220,255,.75)"/>
+    <path class="mouth" d="M96 116 Q110 130 124 116 Q110 122 96 116Z" fill="#05053a"/>
+    <path d="M102 122 Q110 128 118 122 Q110 125 102 122Z" fill="#ff7ab0"/>
+  </g>
+  <g>
+    <rect x="18" y="196" width="184" height="42" rx="14" fill="url(#deckG${mascotSVG.n})" stroke="rgba(140,190,255,.55)" stroke-width="2"/>
+    <g class="disc"><circle cx="58" cy="217" r="17" fill="#05051f" stroke="#38e1ff" stroke-width="2"/>
+      <circle cx="58" cy="217" r="6" fill="#0000ff"/><circle cx="58" cy="205" r="2.6" fill="#fff"/></g>
+    <g class="disc"><circle cx="162" cy="217" r="17" fill="#05051f" stroke="#7c5cff" stroke-width="2"/>
+      <circle cx="162" cy="217" r="6" fill="#0000ff"/><circle cx="162" cy="205" r="2.6" fill="#fff"/></g>
+    <rect x="92" y="206" width="36" height="5" rx="2.5" fill="#38e1ff"/>
+    <rect x="92" y="216" width="24" height="5" rx="2.5" fill="#43ffc2"/>
+    <circle cx="98" cy="230" r="3.5" fill="#ffd166"/><circle cx="110" cy="230" r="3.5" fill="#ff7ab0"/><circle cx="122" cy="230" r="3.5" fill="#38e1ff"/>
+  </g>
+ </g></svg>`;
+}
+$$("[data-coin]").forEach(el=>el.innerHTML=coinHTML(el.dataset.coin==="big"));
+$$("[data-mascot]").forEach(el=>el.innerHTML=mascotSVG());
+$$("[data-mark]").forEach(el=>{el.innerHTML=markSVG("");const s=el.querySelector("svg");if(s){s.style.width="68%";s.style.height="68%";}});
+
+/* ---------- speech bubble / toast ---------- */
+let bubbleTimer=null;
+function say(text,hold){
+  const b=$("#bubble"); if(!b) return;
+  b.textContent=text; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  clearTimeout(bubbleTimer);
+  if(hold) bubbleTimer=setTimeout(()=>{ if(!document.body.classList.contains("music-on")) b.textContent="Give me another address — I love a good orbit."; },hold);
+}
+let toastTimer=null;
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+
+/* ---------- visual-only click animations (NO click sounds, ever) ---------- */
+const fxLayer=$("#fxLayer"), FXCOLORS=["#38e1ff","#ffffff","#2b6bff","#7c5cff","#43ffc2","#ffd166"];
+function sparks(x,y,n,power){
+  if(REDUCED) return;
+  for(let i=0;i<(n||18);i++){
+    const s=document.createElement("span"); s.className="spark";
+    const c=FXCOLORS[i%FXCOLORS.length]; s.style.background=c; s.style.boxShadow="0 0 12px "+c;
+    s.style.left=x+"px"; s.style.top=y+"px"; if(i%3===0) s.style.borderRadius="2px";
+    fxLayer.appendChild(s);
+    const a=(Math.PI*2*i/(n||18))+(Math.random()-.5)*.6, d=(power||110)*(0.55+Math.random()*0.8);
+    s.animate([
+      {transform:"translate(-50%,-50%) scale(1)",opacity:1},
+      {transform:"translate(calc(-50% + "+(Math.cos(a)*d)+"px), calc(-50% + "+(Math.sin(a)*d-30)+"px)) scale(1.15) rotate(180deg)",opacity:1,offset:.65},
+      {transform:"translate(calc(-50% + "+(Math.cos(a)*d*1.15)+"px), calc(-50% + "+(Math.sin(a)*d+70)+"px)) scale(0) rotate(360deg)",opacity:0}
+    ],{duration:750+Math.random()*350,easing:"cubic-bezier(.16,1,.3,1)"}).onfinish=()=>s.remove();
+  }
+}
+function ringFX(x,y,cls){ if(REDUCED)return; const r=document.createElement("span");r.className=cls||"ripple";
+  r.style.left=x+"px";r.style.top=y+"px";fxLayer.appendChild(r);setTimeout(()=>r.remove(),950); }
+function confettiRain(n){
+  if(REDUCED) return;
+  for(let i=0;i<(n||90);i++){
+    const c=document.createElement("span"); c.className="confetto";
+    c.style.left=(Math.random()*100)+"vw"; c.style.background=FXCOLORS[i%FXCOLORS.length];
+    if(i%4===0){c.style.borderRadius="50%";c.style.height="9px";}
+    fxLayer.appendChild(c);
+    c.animate([
+      {transform:"translateY(-4vh) rotate(0deg)",opacity:1},
+      {transform:"translateY(108vh) translateX("+((Math.random()-.5)*260)+"px) rotate("+(540+Math.random()*540)+"deg)",opacity:.9}
+    ],{duration:2400+Math.random()*1800,delay:Math.random()*500,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>c.remove();
+  }
+}
+function replay(el,cls){ if(!el||REDUCED)return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),1150); }
+
+document.addEventListener("pointerdown",e=>{
+  const x=e.clientX,y=e.clientY;
+  const coin=e.target.closest("[data-coin-el]");
+  if(coin){ replay(coin,"burst-spin"); sparks(x,y,30,170); ringFX(x,y); setTimeout(()=>ringFX(x,y,"pulse-ring"),120);
+    say("That coin never lands. It just orbits.",3200); return; }
+  const masc=e.target.closest(".mascot");
+  if(masc){ replay(masc,"jump"); sparks(x,y,22,130); ringFX(x,y,"pulse-ring");
+    const lines=["Drop a Base address — I will scan it.","Read-only. No wallet connect, ever.","128 BPM. Zero fake points.","Spin the coin, then scan a wallet.","I DJ while the RPC does the work."];
+    say(lines[Math.floor(Math.random()*lines.length)],3200); return; }
+  const el=e.target.closest("[data-fx],button,a,.stat,input");
+  if(!el){ ringFX(x,y,"pulse-ring"); sparks(x,y,7,60); return; }
+  const fx=el.dataset.fx||(el.classList.contains("stat")?"bounce":el.tagName==="A"?"pulse":el.tagName==="INPUT"?"glow":"ripple");
+  if(fx==="ripple"){ ringFX(x,y); setTimeout(()=>ringFX(x,y,"pulse-ring"),110); }
+  else if(fx==="burst"){ sparks(x,y,26,150); ringFX(x,y); }
+  else if(fx==="pulse"){ ringFX(x,y,"pulse-ring"); setTimeout(()=>ringFX(x,y,"pulse-ring"),150); replay(el,"fx-glow"); }
+  else if(fx==="flip"){ replay(el,"fx-flip"); sparks(x,y,14,100); }
+  else if(fx==="bounce"){ replay(el,"fx-bounce"); sparks(x,y,12,90); }
+  else if(fx==="confetti"){ sparks(x,y,34,190); ringFX(x,y); confettiRain(36); }
+  else if(fx==="glow"){ replay(el,"fx-glow"); ringFX(x,y,"pulse-ring"); }
+  else ringFX(x,y);
+},{passive:true});
+
+/* ---------- starfield galaxy with depth, orbs, cubes, parallax ---------- */
+(function(){
+  const cv=$("#bgCanvas"),ctx=cv.getContext("2d");
+  let W,H,DPR,stars=[],orbs=[],mx=0,my=0,tx=0,ty=0,t=0;
+  function resize(){
+    DPR=Math.min(devicePixelRatio||1,1.6); W=innerWidth; H=innerHeight;
+    cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+    const n=W<600?130:230;
+    stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,z:.25+Math.random()*.75,
+      r:.6+Math.random()*1.9,tw:Math.random()*Math.PI*2,hue:Math.random()}));
+    orbs=Array.from({length:W<600?9:15},(_,i)=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.7,
+      r:7+Math.random()*24,cube:i%3===0,ph:Math.random()*Math.PI*2,sp:.3+Math.random()*.7}));
+  }
+  resize(); addEventListener("resize",resize);
+  addEventListener("pointermove",e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);},{passive:true});
+  addEventListener("touchmove",e=>{const p=e.touches[0];if(p){tx=(p.clientX/innerWidth-.5);ty=(p.clientY/innerHeight-.5);}},{passive:true});
+  function draw(){
+    t+=.008; mx+=(tx-mx)*.045; my+=(ty-my)*.045;
+    ctx.clearRect(0,0,W,H);
+    /* slow galaxy spiral glow */
+    ctx.save(); ctx.translate(W*.78-mx*30,H*.18-my*30); ctx.rotate(t*.12);
+    for(let a=0;a<3;a++){ ctx.rotate(Math.PI*2/3);
+      const g=ctx.createLinearGradient(0,0,Math.min(W,H)*.55,0);
+      g.addColorStop(0,"rgba(80,140,255,.20)"); g.addColorStop(1,"rgba(0,0,255,0)");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(Math.min(W,H)*.26,0,Math.min(W,H)*.30,16,.35,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+    for(const s of stars){
+      s.y+=s.z*.14; if(s.y>H+4){s.y=-4;s.x=Math.random()*W;}
+      const x=s.x-mx*46*s.z, y=s.y-my*46*s.z;
+      const a=.35+.65*Math.abs(Math.sin(t*2+s.tw));
+      ctx.beginPath(); ctx.arc(x,y,s.r*s.z+ .3,0,Math.PI*2);
+      ctx.fillStyle=s.hue>.82?"rgba(56,225,255,"+a+")":s.hue>.68?"rgba(160,140,255,"+a+")":"rgba(225,240,255,"+a+")";
+      ctx.shadowBlur=s.z>.75?12:0; ctx.shadowColor="#38e1ff"; ctx.fill(); ctx.shadowBlur=0;
+      if(s.z>.88){ ctx.strokeStyle="rgba(180,225,255,"+(a*.7)+")"; ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+8,y);ctx.moveTo(x,y-8);ctx.lineTo(x,y+8);ctx.stroke(); }
+    }
+    for(const o of orbs){
+      const x=o.x-mx*80*o.z+Math.sin(t*o.sp+o.ph)*16;
+      const y=o.y-my*80*o.z+Math.cos(t*o.sp*.8+o.ph)*20;
+      if(o.cube){
+        ctx.save(); ctx.translate(x,y); ctx.rotate(t*o.sp+o.ph);
+        const r=o.r*.72, sq=Math.abs(Math.cos(t*o.sp*1.4+o.ph))*.55+.25;
+        ctx.strokeStyle="rgba(96,200,255,.65)"; ctx.lineWidth=1.6;
+        ctx.fillStyle="rgba(0,20,220,.20)";
+        ctx.beginPath();ctx.rect(-r,-r,r*2,r*2);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.rect(-r*sq+r*.35,-r*sq-r*.35,r*2*sq,r*2*sq);ctx.stroke();
+        ctx.beginPath();
+        [[-r,-r],[r,-r],[r,r],[-r,r]].forEach((p,i)=>{
+          const q=[[-r*sq+r*.35,-r*sq-r*.35],[r*sq+r*.35,-r*sq-r*.35],[r*sq+r*.35,r*sq-r*.35],[-r*sq+r*.35,r*sq-r*.35]][i];
+          ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);});
+        ctx.stroke(); ctx.restore();
+      }else{
+        const g=ctx.createRadialGradient(x-o.r*.35,y-o.r*.4,1,x,y,o.r);
+        g.addColorStop(0,"rgba(230,248,255,.95)"); g.addColorStop(.32,"rgba(56,160,255,.75)");
+        g.addColorStop(.7,"rgba(0,0,255,.55)"); g.addColorStop(1,"rgba(0,0,120,0)");
+        ctx.beginPath();ctx.arc(x,y,o.r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+        ctx.beginPath();ctx.ellipse(x,y,o.r*1.45,o.r*.36,-.35,0,Math.PI*2);
+        ctx.strokeStyle="rgba(120,200,255,.35)";ctx.lineWidth=1.4;ctx.stroke();
+      }
+    }
+    if(!REDUCED) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* 3D tilt + staggered reveal */
+function bindTilt(scope){
+  (scope||document).querySelectorAll(".tilt:not([data-tilt])").forEach(el=>{
+    el.dataset.tilt="1"; if(REDUCED||matchMedia("(pointer:coarse)").matches) return;
+    el.addEventListener("pointermove",e=>{
+      const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform="perspective(950px) rotateY("+(x*7)+"deg) rotateX("+(-y*7)+"deg) translateY(-3px)";
+    });
+    el.addEventListener("pointerleave",()=>{el.style.transition="transform .6s cubic-bezier(.16,1.2,.3,1)";el.style.transform="";
+      setTimeout(()=>el.style.transition="",650);});
+  });
+}
+const revealIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach((e,i)=>{
+  if(e.isIntersecting){ setTimeout(()=>e.target.classList.add("in"),(i%5)*90); revealIO.unobserve(e.target);} }),{threshold:.08}):null;
+function watchReveals(){ $$(".reveal:not(.in)").forEach(el=>revealIO?revealIO.observe(el):el.classList.add("in"));  setTimeout(()=>$$(".reveal:not(.in)").forEach(el=>{ if(!el.closest("#results")) el.classList.add("in"); }),4000); }
+bindTilt(); watchReveals();
+
+function countUp(el,target,decimals,suffix){
+  if(!el) return;
+  if(REDUCED||!isFinite(target)){ el.textContent=fmtNum(target,decimals)+(suffix||""); return; }
+  const t0=performance.now(),dur=1300;
+  (function step(now){
+    const p=clamp((now-t0)/dur,0,1),e=1-Math.pow(1-p,4);
+    el.textContent=fmtNum(target*e,decimals)+(suffix||"");
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+function fmtNum(n,d){
+  if(n==null||!isFinite(n)) return "—";
+  return Number(n).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d});
+}
+
+/* ================================================================
+   ORBITAL AI DJ — an original 128 BPM festival track, synthesized
+   live with WebAudio. No external/copyrighted audio, no TTS,
+   and absolutely no click sounds.
+   32-bar seamless loop, PHATAPHATI festival energy: 2-bar intro, 2-bar build,
+   FIRST DROP at bar 4 (about 7.5 seconds in) / break / build / final drop.
+   Instrumental only — no lyrics in the track or anywhere in the UI.
+   Chords: Am – F – C – G
+   ================================================================ */
+const DJ={
+  ctx:null,bus:null,muteGain:null,analyser:null,delay:null,noise:null,
+  playing:false,muted:sessionStorage.getItem("baseOrbitMuted")==="1",
+  step:0,nextTime:0,timer:null,sectionQueue:[],kickQueue:[],
+  bpm:128
+};
+const SPB=60/DJ.bpm, S16=SPB/4, LOOP_BARS=32;
+const CHORDS=[ /* Am, F, C, G */
+  {root:33,bass:45,notes:[57,60,64,69]},
+  {root:29,bass:41,notes:[53,57,60,65]},
+  {root:36,bass:48,notes:[60,64,67,72]},
+  {root:31,bass:43,notes:[55,59,62,67]}
+];
+function sectionOf(bar){
+  if(bar<2)  return ["intro","Intro · floor warming up"];
+  if(bar<4)  return ["build","Build-up · riser rising"];
+  if(bar<12) return ["drop","THE DROP"];
+  if(bar<16) return ["break","Breakdown · breathe"];
+  if(bar<20) return ["build","Build-up · snare roll"];
+  return ["drop","FINAL DROP"];
+}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+
+function djInit(){
+  if(DJ.ctx) return DJ.ctx;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return null;
+  const ctx=DJ.ctx=new AC();
+  DJ.bus=ctx.createGain(); DJ.bus.gain.value=.92;
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-16; comp.knee.value=14; comp.ratio.value=4;
+  comp.attack.value=.004; comp.release.value=.18;
+  DJ.analyser=ctx.createAnalyser(); DJ.analyser.fftSize=256; DJ.analyser.smoothingTimeConstant=.72;
+  DJ.muteGain=ctx.createGain(); DJ.muteGain.gain.value=DJ.muted?0:.86;
+  const limiter=ctx.createDynamicsCompressor();   /* brick-wall-ish safety: loud, never clipping */
+  limiter.threshold.value=-3; limiter.knee.value=0; limiter.ratio.value=20;
+  limiter.attack.value=.002; limiter.release.value=.10;
+  DJ.bus.connect(comp); comp.connect(limiter); limiter.connect(DJ.analyser);
+  DJ.analyser.connect(DJ.muteGain); DJ.muteGain.connect(ctx.destination);
+  /* dotted-eighth echo for hooks and arps */
+  DJ.delay=ctx.createDelay(1); DJ.delay.delayTime.value=SPB*.75;
+  const fb=ctx.createGain(); fb.gain.value=.34;
+  const wet=ctx.createGain(); wet.gain.value=.22;
+  const damp=ctx.createBiquadFilter(); damp.type="lowpass"; damp.frequency.value=3800;
+  DJ.delay.connect(damp); damp.connect(fb); fb.connect(DJ.delay);
+  DJ.delay.connect(wet); wet.connect(DJ.bus);
+  DJ.noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const d=DJ.noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return ctx;
+}
+function env(t,a,peak,dec){
+  const g=DJ.ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a);
+  g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);
+  g.connect(DJ.bus); return g;
+}
+function kick(t,vol){
+  const ctx=DJ.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(185,t);
+  o.frequency.exponentialRampToValueAtTime(52,t+.11);
+  o.frequency.exponentialRampToValueAtTime(43,t+.30);
+  g.gain.setValueAtTime(vol||.95,t); g.gain.exponentialRampToValueAtTime(.0001,t+.34);
+  o.connect(g); g.connect(DJ.bus); o.start(t); o.stop(t+.38);
+  const n=ctx.createBufferSource(); n.buffer=DJ.noise;
+  const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=1200;
+  const ng=env(t,.001,.20,.028); n.connect(hp); hp.connect(ng); n.start(t,Math.random()); n.stop(t+.05);
+}
+function hat(t,open,vol){
+  const ctx=DJ.ctx,n=ctx.createBufferSource(); n.buffer=DJ.noise;
+  const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=7600;
+  const g=env(t,.001,vol||.13,open?.30:.055);
+  n.connect(hp); hp.connect(g); n.start(t,Math.random()*1.4); n.stop(t+(open?.38:.09));
+}
+function clap(t,vol){
+  const ctx=DJ.ctx;
+  [0,.012,.026].forEach((off,i)=>{
+    const n=ctx.createBufferSource(); n.buffer=DJ.noise;
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1700; bp.Q.value=1.1;
+    const g=env(t+off,.001,(vol||.30)*(i===2?1:.55),i===2?.22:.05);
+    n.connect(bp); bp.connect(g); n.start(t+off,Math.random()); n.stop(t+off+.3);
+  });
+}
+function crash(t){
+  const ctx=DJ.ctx,n=ctx.createBufferSource(); n.buffer=DJ.noise; n.loop=true;
+  const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=6200;
+  const g=env(t,.004,.20,1.5); n.connect(hp); hp.connect(g); n.start(t); n.stop(t+1.7);
+}
+function bassNote(t,midi,len,vol){
+  const ctx=DJ.ctx;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=6;
+  lp.frequency.setValueAtTime(950,t); lp.frequency.exponentialRampToValueAtTime(220,t+len);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.42,t+.008);
+  g.gain.setValueAtTime(vol||.42,t+Math.max(.01,len-.04));
+  g.gain.exponentialRampToValueAtTime(.0001,t+len+.03);
+  lp.connect(g); g.connect(DJ.bus);
+  [["sawtooth",midi,.8],["square",midi,.35],["sine",midi-12,1]].forEach(([type,m,v])=>{
+    const o=ctx.createOscillator(); o.type=type; o.frequency.value=mtof(m);
+    const og=ctx.createGain(); og.gain.value=v; o.connect(og); og.connect(lp);
+    o.start(t); o.stop(t+len+.08);
+  });
+}
+function pad(t,chord,bars,pump){
+  const ctx=DJ.ctx,dur=SPB*4*(bars||1);
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2600; lp.Q.value=.6;
+  const g=ctx.createGain(); g.gain.setValueAtTime(0,t);
+  if(pump){ /* sidechain-style pumping: dip on every kick, swell between */
+    for(let b=0;b<4*(bars||1);b++){
+      const bt=t+b*SPB;
+      g.gain.setValueAtTime(.018,bt);
+      g.gain.linearRampToValueAtTime(.15,bt+SPB*.72);
+      g.gain.linearRampToValueAtTime(.05,bt+SPB*.97);
+    }
+  }else{
+    g.gain.linearRampToValueAtTime(.10,t+SPB*1.2);
+    g.gain.setValueAtTime(.10,t+dur-SPB*.6);
+    g.gain.linearRampToValueAtTime(.0001,t+dur+.15);
+  }
+  lp.connect(g); g.connect(DJ.bus); g.connect(DJ.delay);
+  chord.notes.forEach(m=>{
+    [-7,6].forEach(det=>{
+      const o=ctx.createOscillator(); o.type="sawtooth";
+      o.frequency.value=mtof(m); o.detune.value=det;
+      const og=ctx.createGain(); og.gain.value=.16;
+      o.connect(og); og.connect(lp); o.start(t); o.stop(t+dur+.25);
+    });
+  });
+}
+function pluck(t,midi,vol,dec){
+  const ctx=DJ.ctx;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=2;
+  lp.frequency.setValueAtTime(5200,t); lp.frequency.exponentialRampToValueAtTime(900,t+(dec||.4));
+  const g=env(t,.004,vol||.16,dec||.4); lp.connect(g); g.connect(DJ.delay);
+  [["triangle",0,1],["sawtooth",5,.32]].forEach(([type,det,v])=>{
+    const o=ctx.createOscillator(); o.type=type; o.frequency.value=mtof(midi); o.detune.value=det;
+    const og=ctx.createGain(); og.gain.value=v; o.connect(og); og.connect(lp);
+    o.start(t); o.stop(t+(dec||.4)+.1);
+  });
+}
+/* vocal-chop style hook: formant-filtered saws with a little vibrato */
+function chop(t,midi,len,vol){
+  const ctx=DJ.ctx;
+  const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.15;
+  bp.frequency.setValueAtTime(640,t);
+  bp.frequency.exponentialRampToValueAtTime(1650,t+len*.35);
+  bp.frequency.exponentialRampToValueAtTime(920,t+len);
+  const bp2=ctx.createBiquadFilter(); bp2.type="peaking"; bp2.frequency.value=2700; bp2.Q.value=2; bp2.gain.value=7;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.34,t+.018);
+  g.gain.setValueAtTime(vol||.34,t+Math.max(.02,len-.07));
+  g.gain.exponentialRampToValueAtTime(.0001,t+len+.05);
+  bp.connect(bp2); bp2.connect(g); g.connect(DJ.bus); g.connect(DJ.delay);
+  const lfo=ctx.createOscillator(); lfo.frequency.value=5.6;
+  const lfoG=ctx.createGain(); lfoG.gain.value=5; lfo.connect(lfoG); lfo.start(t); lfo.stop(t+len+.1);
+  [["sawtooth",-6,.75],["sawtooth",7,.75],["square",0,.28]].forEach(([type,det,v])=>{
+    const o=ctx.createOscillator(); o.type=type; o.detune.value=det;
+    o.frequency.setValueAtTime(mtof(midi)*.985,t);
+    o.frequency.exponentialRampToValueAtTime(mtof(midi),t+.05);
+    lfoG.connect(o.detune);
+    const og=ctx.createGain(); og.gain.value=v; o.connect(og); og.connect(bp);
+    o.start(t); o.stop(t+len+.12);
+  });
+}
+function riser(t,dur){
+  const ctx=DJ.ctx,n=ctx.createBufferSource(); n.buffer=DJ.noise; n.loop=true;
+  const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=.8;
+  bp.frequency.setValueAtTime(380,t); bp.frequency.exponentialRampToValueAtTime(7200,t+dur);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.19,t+dur*.92);
+  g.gain.linearRampToValueAtTime(.0001,t+dur);
+  n.connect(bp); bp.connect(g); g.connect(DJ.bus); n.start(t); n.stop(t+dur+.05);
+  const o=ctx.createOscillator(); o.type="sawtooth";
+  o.frequency.setValueAtTime(mtof(57),t); o.frequency.exponentialRampToValueAtTime(mtof(81),t+dur);
+  const og=ctx.createGain(); og.gain.setValueAtTime(.0001,t);
+  og.gain.exponentialRampToValueAtTime(.065,t+dur*.9); og.gain.linearRampToValueAtTime(.0001,t+dur);
+  o.connect(og); og.connect(DJ.bus); o.start(t); o.stop(t+dur+.05);
+}
+
+/* bright festival supersaw: 7 detuned saws through a lowpass */
+function supersaw(t,midi,len,vol){
+  const ctx=DJ.ctx;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=.8;
+  lp.frequency.setValueAtTime(7500,t); lp.frequency.exponentialRampToValueAtTime(3200,t+len);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.16,t+.012);
+  g.gain.setValueAtTime(vol||.16,t+Math.max(.02,len-.06));
+  g.gain.exponentialRampToValueAtTime(.0001,t+len+.06);
+  lp.connect(g); g.connect(DJ.bus); g.connect(DJ.delay);
+  [-18,-12,-6,0,6,12,18].forEach(det=>{
+    const o=ctx.createOscillator(); o.type="sawtooth";
+    o.frequency.value=mtof(midi); o.detune.value=det;
+    const og=ctx.createGain(); og.gain.value=det===0?.5:.30;
+    o.connect(og); og.connect(lp); o.start(t); o.stop(t+len+.12);
+  });
+}
+/* sub impact boom when a drop lands */
+function impact(t){
+  const ctx=DJ.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(74,t);
+  o.frequency.exponentialRampToValueAtTime(36,t+.9);
+  g.gain.setValueAtTime(.85,t); g.gain.exponentialRampToValueAtTime(.0001,t+1.25);
+  o.connect(g); g.connect(DJ.bus); o.start(t); o.stop(t+1.35);
+}
+
+const HOOK=[[0,2,3],[3,2,2],[6,1,2],[8,3,3],[11,2,2],[14,1,2]];       /* step, chord tone, length */
+const HOOK_B=[[0,3,3],[3,2,2],[6,3,2],[8,2,2],[10,1,2],[12,2,2],[14,0,2]];
+const ARP_PAT=[0,1,2,3,2,1,2,3,0,1,2,3,3,2,1,2];
+
+function scheduleStep(step,t){
+  const bar=Math.floor(step/16)%LOOP_BARS, s=step%16;
+  const sec=sectionOf(bar)[0], chord=CHORDS[bar%4];
+  const drop=sec==="drop", build=sec==="build";
+  const buildBar=build?(bar<4?bar-2:bar-16):0;
+  const buildLen=bar<4?2:4, lastBuild=build&&buildBar===buildLen-1;
+
+  if(s===0){
+    if(bar%2===0) DJ.sectionQueue.push({time:t,bar:bar});
+    pad(t,chord,1,drop||build);
+    if(bar===2) riser(t,SPB*8); if(bar===16) riser(t,SPB*16);
+    if(bar===4||bar===20){ crash(t); impact(t); }   /* the drop lands HARD */
+    if(sec==="break"||sec==="intro") chord.notes.forEach((m,i)=>pluck(t+i*.012,m+12,.11,1.4));
+  }
+  /* drums */
+  if(drop){
+    if(s%4===0){ kick(t,1.14); DJ.kickQueue.push(t); }
+    if(s===4||s===12) clap(t,.40);
+    if(s%4===2) hat(t,true,.19); else if(s%2===0) hat(t,false,.09);
+    if(s===15) hat(t,false,.14);
+  }else if(build){
+    if(!lastBuild){ if(s%4===0) kick(t,.98); if(s%4===2) hat(t,true,.14); if(s===4||s===12) clap(t,.26); }
+    else{ /* accelerating snare roll straight into the drop */
+      if(s%2===0||s>=8) clap(t,.12+(s/16)*.34);
+      if(s>=12) clap(t+S16/2,.30+(s/16)*.20);
+      if(s===0) kick(t,.95);
+      hat(t,false,.07+s*.006);
+    }
+  }else if(sec==="intro"){
+    if(s%4===0) kick(t,.92);                 /* driving from the first bar */
+    if(s%4===2) hat(t,true,.12);
+    if(bar===1&&(s===4||s===12)) clap(t,.22);
+  }else{ /* break */
+    if(s===0||s===8) kick(t,.55);
+    if(s%4===2) hat(t,true,.07);
+  }
+  /* bass */
+  if(drop){
+    if(s%4===2) bassNote(t,chord.bass,S16*1.9,.60);
+    if(s===15) bassNote(t,chord.bass+12,S16*.9,.24);
+    if(s===7&&bar%2===1) bassNote(t,chord.bass+7,S16,.22);
+  }else if(build&&!lastBuild){
+    if(s%2===0) bassNote(t,chord.bass,S16*1.7,.40+buildBar*.05);
+  }else if(sec==="intro"){
+    if(s%4===2) bassNote(t,chord.bass,S16*1.9,.42);
+  }else if(sec!=="build"){
+    if(s===0) bassNote(t,chord.bass,SPB*2.6,.24);
+    if(s===10) bassNote(t,chord.bass+7,SPB,.16);
+  }
+  /* arpeggio */
+  if(drop||(build&&buildBar>=1)){
+    const m=chord.notes[ARP_PAT[s]]+12;
+    pluck(t,m,drop?.105:.085,.30);
+  }else if(sec==="intro"&&s%2===0){
+    pluck(t,chord.notes[ARP_PAT[s]]+12,.09,.7);
+  }else if(sec==="break"&&s%4===0){
+    pluck(t,chord.notes[(s/4)%4]+12,.10,1.1);
+  }
+  /* the hook everyone hums */
+  const hook=(bar%4===3)?HOOK_B:HOOK;
+  if(drop||sec==="break"||(build&&!lastBuild)){
+    hook.forEach(([hs,tone,len])=>{
+      if(hs===s){
+        chop(t,chord.notes[tone]+12,S16*len*.96,drop?.30:.22);
+        if(drop) supersaw(t,chord.notes[tone]+12,S16*len*.96,.17);  /* bright supersaw lead */
+      }
+    });
+  }
+  if(sec==="intro"&&(s===0||s===8)) chop(t,chord.notes[2]+12,SPB*1.4,.16);
+  /* supersaw chord wall on the drop, pumping with the kick */
+  if(drop&&s%8===0) chord.notes.forEach(m=>supersaw(t,m,SPB*1.85,.055));
+}
+function djScheduler(){
+  while(DJ.nextTime<DJ.ctx.currentTime+.16){
+    scheduleStep(DJ.step,DJ.nextTime);
+    DJ.nextTime+=S16;
+    DJ.step=(DJ.step+1)%(LOOP_BARS*16);
+  }
+}
+async function startMusic(){
+  const ctx=djInit(); if(!ctx) return false;
+  try{ await ctx.resume(); }catch(e){}
+  if(ctx.state!=="running") return false;   /* autoplay blocked — the splash tap will do it */
+  if(DJ.playing) return true;
+  DJ.playing=true; DJ.sectionQueue=[]; DJ.kickQueue=[];
+  DJ.nextTime=ctx.currentTime+.07;
+  DJ.timer=setInterval(djScheduler,25); djScheduler();
+  document.body.classList.add("music-on"); updateMusicUI();
+  return true;
+}
+function stopMusic(){
+  DJ.playing=false; clearInterval(DJ.timer); DJ.timer=null;
+  document.body.classList.remove("music-on","drop-on","kick-hit");
+  $("#sectionLabel").textContent="Paused · Base Anthem · 128 BPM · original";
+  updateMusicUI();
+}
+function setMuted(m){
+  DJ.muted=!!m; sessionStorage.setItem("baseOrbitMuted",DJ.muted?"1":"0");
+  if(DJ.muteGain&&DJ.ctx) DJ.muteGain.gain.setTargetAtTime(DJ.muted?0:.86,DJ.ctx.currentTime,.05);
+  updateMusicUI();
+}
+function updateMusicUI(){
+  $("#musicBtn").innerHTML=DJ.playing?"&#10073;&#10073; DJ: ON":"&#9654; DJ: OFF";
+  $("#djPlay").innerHTML=DJ.playing?"&#10073;&#10073; Pause the anthem":"&#9654; Play the Base anthem";
+  $("#djMute").textContent=DJ.muted?"Unmute":"Mute";
+}
+$("#musicBtn").addEventListener("click",()=>DJ.playing?stopMusic():startMusic());
+$("#djPlay").addEventListener("click",()=>DJ.playing?stopMusic():startMusic());
+$("#djMute").addEventListener("click",async()=>{ if(!DJ.playing&&DJ.muted){setMuted(false);await startMusic();} else setMuted(!DJ.muted); });
+
+/* section label + kick pulse + equalizer (instrumental — no lyrics anywhere) */
+const eqEl=$("#eq"), eqBars=[];
+for(let i=0;i<28;i++){const b=document.createElement("i");eqEl.appendChild(b);eqBars.push(b);}
+function setSection(bar){
+  const sec=sectionOf(bar);
+  $("#sectionLabel").textContent=sec[1]+" · 128 BPM";
+  document.body.classList.toggle("drop-on",sec[0]==="drop");
+  if(sec[0]==="drop"&&!REDUCED) confettiRain(26);
+}
+let kickTimer=null;
+(function djVisuals(){
+  requestAnimationFrame(djVisuals);
+  const now=performance.now()/1000;
+  if(DJ.ctx&&DJ.playing){
+    while(DJ.sectionQueue.length&&DJ.sectionQueue[0].time<=DJ.ctx.currentTime){
+      setSection(DJ.sectionQueue.shift().bar);
+    }
+    while(DJ.kickQueue.length&&DJ.kickQueue[0]<=DJ.ctx.currentTime){
+      DJ.kickQueue.shift();
+      if(!REDUCED){
+        document.body.classList.add("kick-hit");
+        clearTimeout(kickTimer);
+        kickTimer=setTimeout(()=>document.body.classList.remove("kick-hit"),105);
+      }
+    }
+  }
+  let data=null;
+  if(DJ.analyser&&DJ.playing){ data=new Uint8Array(DJ.analyser.frequencyBinCount); DJ.analyser.getByteFrequencyData(data); }
+  const dropOn=document.body.classList.contains("drop-on");
+  eqBars.forEach((b,i)=>{
+    let v;
+    if(data){
+      const bin=Math.floor(Math.pow(i/eqBars.length,1.7)*(data.length*.72))+1;
+      v=clamp((data[bin]/255)*(dropOn?1.3:1.05),0,1);
+    }else v=REDUCED?.12:.10+Math.abs(Math.sin(now*1.6+i*.55))*.16;
+    b.style.height=(6+v*94)+"%";
+  });
+})();
+
+/* ---------- splash / enter ---------- */
+let entered=false, pendingAddress=null;
+async function enterSite(){
+  if(entered) return; entered=true;
+  startMusic(); /* first tap = the gesture browsers want; song starts instantly */
+  $("#splash").classList.add("gone");
+  document.body.classList.remove("locked"); document.body.classList.add("entered");
+  confettiRain(70); sparks(innerWidth/2,innerHeight/2,36,240); ringFX(innerWidth/2,innerHeight/2);
+  say("Welcome to orbit! Drop a Base address, let's fly.",5000);
+  watchReveals();
+  if(pendingAddress){ const a=pendingAddress; pendingAddress=null;
+    setTimeout(()=>{ $("#addrInput").value=a; runCheck(a); },650); }
+}
+$("#splash").addEventListener("click",e=>{
+  if(e.target.closest("a")) return;      /* @Novelp99 credit + X post open X, never swallowed */
+  enterSite();
+});
+$("#splash").addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&!e.target.closest("a")){ e.preventDefault(); enterSite(); }
+});
+updateMusicUI();
+startMusic(); /* try autoplay; if the browser blocks it, the splash tap starts it */
+
+/* ================================================================
+   DATA — Base mainnet (8453). Live RPC always; Blockscout history
+   when reachable; honest RPC-only fallback when it is not.
+   ================================================================ */
+const RPCS=["https://mainnet.base.org","https://base-rpc.publicnode.com"];
+const BLOCKSCOUT="https://base.blockscout.com/api/v2";
+/* The ONLY token addresses hard-coded here — each symbol + decimals
+   verified onchain on Base on 2026-12-18. Nothing added from memory. */
+const VERIFIED_TOKENS=[
+  {symbol:"USDC",name:"USD Coin",decimals:6, address:"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"},
+  {symbol:"WETH",name:"Wrapped Ether",decimals:18,address:"0x4200000000000000000000000000000000000006"},
+  {symbol:"DAI", name:"Dai Stablecoin",decimals:18,address:"0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"}
+];
+const SAMPLE_CAP=1000;
+let current=null, checkSeq=0;
+
+async function fetchTO(url,opts,ms){
+  const c=new AbortController(), id=setTimeout(()=>c.abort(),ms||12000);
+  try{ return await fetch(url,Object.assign({},opts||{},{signal:c.signal})); }
+  finally{ clearTimeout(id); }
+}
+async function rpcBatch(reqs){
+  let lastErr=null;
+  for(const url of RPCS){
+    try{
+      const r=await fetchTO(url,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(reqs.map((q,i)=>({jsonrpc:"2.0",id:i+1,method:q.method,params:q.params})))},14000);
+      if(!r.ok) throw new Error("RPC HTTP "+r.status);
+      const j=await r.json();
+      const arr=Array.isArray(j)?j:[j];
+      const byId={}; arr.forEach(x=>{ if(x&&x.id!=null) byId[x.id]=x; });
+      return {url:url,results:reqs.map((q,i)=>{
+        const x=byId[i+1]||arr[i];
+        return (x&&!x.error)?x.result:null;
+      })};
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr||new Error("All Base RPC endpoints unreachable");
+}
+async function bsGet(path){
+  const r=await fetchTO(BLOCKSCOUT+path,{headers:{"Accept":"application/json"}},12000);
+  if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
+  return r.json();
+}
+function formatUnits(raw,decimals){
+  try{
+    let v=typeof raw==="bigint"?raw:BigInt(raw);
+    const neg=v<0n; if(neg)v=-v;
+    const s=v.toString().padStart(decimals+1,"0");
+    const whole=s.slice(0,s.length-decimals)||"0";
+    const frac=decimals?s.slice(s.length-decimals).replace(/0+$/,""):"";
+    return (neg?"-":"")+whole+(frac?"."+frac:"");
+  }catch(e){ return "0"; }
+}
+const numOrNull=v=>{ if(v==null||v==="")return null; const n=Number(v); return isFinite(n)?n:null; };
+const shortAddr=a=>a?a.slice(0,6)+"…"+a.slice(-4):"—";
+
+async function resolveInput(raw){
+  const input=String(raw||"").trim();
+  if(!input) throw new Error("Paste a Base address, ENS name, explorer link or transaction hash first.");
+  if(/^(seed|private|mnemonic)/i.test(input)||input.split(/\s+/).length>=12)
+    throw new Error("That looks like it could be a seed phrase or private key. Never paste those anywhere — this site only needs a public address.");
+  const hash=input.match(/\b0x[a-fA-F0-9]{64}\b/);
+  const addr=input.match(/\b0x[a-fA-F0-9]{40}\b/);
+  /* A 64-hex hash wins in /tx/ links; a plain address link has no hash. */
+  if(hash&&(!addr||/\/tx\//i.test(input)||input.length<=70)) return {type:"tx",hash:hash[0]};
+  if(addr) return {type:"address",address:addr[0]};
+  const ens=input.match(/[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.eth\b/i);
+  if(ens){
+    const name=ens[0].toLowerCase();
+    const r=await fetchTO("https://api.ensideas.com/ens/resolve/"+encodeURIComponent(name),{},12000);
+    if(!r.ok) throw new Error("ENS lookup failed for "+name+" (HTTP "+r.status+"). Try the 0x address instead.");
+    const j=await r.json();
+    const a=j.address||j.resolvedAddress||j.addr||(j.data&&j.data.address);
+    if(!a||!/^0x[a-fA-F0-9]{40}$/.test(a)) throw new Error(name+" does not resolve to an address. Check the spelling, or paste the 0x address.");
+    return {type:"address",address:a,ens:name};
+  }
+  if(hash) return {type:"tx",hash:hash[0]};
+  throw new Error("I could not find a valid Base address (0x + 40 hex characters), ENS name, explorer link or transaction hash in that. Check it and try again.");
+}
+
+async function fetchHistory(address){
+  const enc=encodeURIComponent(address);
+  const settled=await Promise.allSettled([
+    bsGet("/addresses/"+enc),
+    bsGet("/addresses/"+enc+"/counters"),
+    bsGet("/addresses/"+enc+"/token-balances"),
+    bsGet("/addresses/"+enc+"/transactions")
+  ]);
+  const val=i=>settled[i].status==="fulfilled"?settled[i].value:null;
+  const info=val(0),counters=val(1),tokens=val(2); let page=val(3);
+  if(!info&&!counters&&!page) throw new Error("indexer unreachable");
+  let txs=[],capped=false,pages=0;
+  while(page&&Array.isArray(page.items)&&txs.length<SAMPLE_CAP&&pages<25){
+    txs=txs.concat(page.items); pages++;
+    const next=page.next_page_params;
+    if(!next||txs.length>=SAMPLE_CAP){ capped=!!next&&txs.length>=SAMPLE_CAP; break; }
+    const qs=new URLSearchParams();
+    Object.entries(next).forEach(([k,v])=>{ if(v!=null) qs.set(k,String(v)); });
+    try{ page=await bsGet("/addresses/"+enc+"/transactions?"+qs.toString()); }
+    catch(e){ capped=true; break; }   /* partial pages stay usable, and we disclose the cap */
+  }
+  return {info:info,counters:counters,tokenBalances:Array.isArray(tokens)?tokens:null,
+          txs:txs.slice(0,SAMPLE_CAP),capped:capped||txs.length>=SAMPLE_CAP};
+}
+
+async function fetchWallet(address){
+  const padded=address.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+  const rpcReqs=[
+    {method:"eth_getBalance",params:[address,"latest"]},
+    {method:"eth_getTransactionCount",params:[address,"latest"]},
+    {method:"eth_blockNumber",params:[]}
+  ].concat(VERIFIED_TOKENS.map(t=>({method:"eth_call",
+    params:[{to:t.address,data:"0x70a08231"+padded},"latest"]})));
+
+  const [rpcRes,histRes]=await Promise.allSettled([rpcBatch(rpcReqs),fetchHistory(address)]);
+  const rpc=rpcRes.status==="fulfilled"?rpcRes.value:null;
+  const hist=histRes.status==="fulfilled"?histRes.value:null;
+  if(!rpc&&!hist) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
+
+  let eth=null,outgoing=null,block=null,verified=[];
+  if(rpc){
+    const r=rpc.results;
+    if(r[0]) eth=parseFloat(formatUnits(BigInt(r[0]),18));
+    if(r[1]) outgoing=parseInt(r[1],16);
+    if(r[2]) block=parseInt(r[2],16);
+    VERIFIED_TOKENS.forEach((t,i)=>{
+      const raw=r[3+i];
+      if(raw&&raw!=="0x"){
+        const amt=parseFloat(formatUnits(BigInt(raw),t.decimals));
+        if(amt>0) verified.push({symbol:t.symbol,name:t.name,amount:amt,address:t.address,verified:true});
+      }
+    });
+  }
+  if(eth==null&&hist&&hist.info&&hist.info.coin_balance!=null)
+    eth=parseFloat(formatUnits(String(hist.info.coin_balance),18));
+  return {address:address,eth:eth,outgoing:outgoing,block:block,verified:verified,
+          hist:hist,rpcUrl:rpc?rpc.url:null};
+}
+
+/* ---------- analysis ---------- */
+function isoWeekKey(d){
+  const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+  const day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  const w=1+Math.round(((t-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return t.getUTCFullYear()+"-W"+String(w).padStart(2,"0");
+}
+function partyHash(p){ return p?(p.hash||p.address_hash||p.address||null):null; }
+function analyse(data){
+  const me=data.address.toLowerCase();
+  const h=data.hist;
+  const out={hasHistory:!!(h&&h.txs),capped:!!(h&&h.capped),sample:h?h.txs.length:0};
+  if(h&&h.counters){
+    out.totalTxs=numOrNull(h.counters.transactions_count);
+    out.tokenTransfers=numOrNull(h.counters.token_transfers_count);
+    out.gasUsed=numOrNull(h.counters.gas_usage_count);
+  }
+  if(out.totalTxs==null&&h) out.totalTxs=h.txs.length||null;
+  if(h&&h.txs.length){
+    const days=new Set(),weeks=new Set(),months=new Set(),contracts=new Map();
+    let first=null,last=null,gasSample=0;
+    const acts={swaps:0,bridges:0,liquidity:0,mints:0};
+    h.txs.forEach(tx=>{
+      const ts=tx.timestamp?new Date(tx.timestamp):null;
+      if(ts&&!isNaN(ts)){
+        days.add(ts.toISOString().slice(0,10)); weeks.add(isoWeekKey(ts));
+        months.add(ts.toISOString().slice(0,7));
+        if(!first||ts<first)first=ts; if(!last||ts>last)last=ts;
+      }
+      gasSample+=numOrNull(tx.gas_used)||0;
+      const from=(partyHash(tx.from)||"").toLowerCase();
+      const to=partyHash(tx.to);
+      const mine=from===me;
+      if(mine&&to&&to.toLowerCase()!==me){
+        const k=to.toLowerCase();
+        const c=contracts.get(k)||{address:to,name:(tx.to&&(tx.to.name||tx.to.implementation_name))||null,count:0};
+        c.count++; if(!c.name&&tx.to&&tx.to.name)c.name=tx.to.name;
+        contracts.set(k,c);
+      }
+      if(!mine) return; /* actions = things this wallet actually sent */
+      const method=String(tx.method||tx.decoded_input&&tx.decoded_input.method_call||"");
+      const types=(tx.tx_types||[]).join(" ");
+      const s=method+" "+types;
+      if(/swap|exactinput|exactoutput|trade\(|exchange/i.test(s)) acts.swaps++;
+      else if(/bridge|deposittransaction|relaymessage|sendmessage|withdrawto|finalizewithdrawal|depositeth|depositerc20|provewithdrawal/i.test(s)) acts.bridges++;
+      else if(/liquidity|increase.*position|decrease.*position|add.*pool|remove.*pool/i.test(s)) acts.liquidity++;
+      else if(/token_minting/i.test(types)||/^(mint|safemint|publicmint|mintnft|mintpublic|freemint|claimnft)/i.test(method)) acts.mints++;
+    });
+    out.activeDays=days.size; out.activeWeeks=weeks.size; out.activeMonths=months.size;
+    out.first=first; out.last=last;
+    out.ageDays=first?Math.max(0,Math.floor((Date.now()-first.getTime())/86400000)):null;
+    out.uniqueContracts=contracts.size;
+    out.topContracts=Array.from(contracts.values()).sort((a,b)=>b.count-a.count).slice(0,8);
+    out.actions=acts;
+    if(out.gasUsed==null&&gasSample>0){ out.gasUsed=gasSample; out.gasIsSample=true; }
+  }
+  /* tokens */
+  if(h&&h.tokenBalances){
+    const list=[];
+    h.tokenBalances.forEach(b=>{
+      const t=b.token||{};
+      const dec=numOrNull(t.decimals); 
+      const amount=parseFloat(formatUnits(String(b.value==null?"0":b.value),dec==null?18:dec));
+      if(!(amount>0)) return;
+      list.push({symbol:t.symbol||"?",name:t.name||t.symbol||"Token",amount:amount,
+        address:t.address_hash||t.address||"",type:t.type||""});
+    });
+    const rank=s=>({USDC:0,WETH:1,DAI:2,ETH:3}[String(s).toUpperCase()]!=null?{USDC:0,WETH:1,DAI:2,ETH:3}[String(s).toUpperCase()]:9);
+    out.tokens=list.filter(t=>!t.type||/ERC-?20/i.test(t.type))
+      .sort((a,b)=>rank(a.symbol)-rank(b.symbol)).slice(0,8);
+    out.tokenCount=list.length; out.tokensFromIndexer=true;
+  }else{
+    out.tokens=data.verified; out.tokenCount=data.verified.length; out.tokensFromIndexer=false;
+  }
+  return out;
+}
+
+/* ---------- the documented score ---------- */
+function logPts(v,full,max){ if(v==null||v<=0)return 0; return max*clamp(Math.log10(1+v)/Math.log10(1+full),0,1); }
+function balancePts(eth,max){
+  if(eth==null||eth<=0) return 0;
+  const f=eth>=1?1:eth>=.1?.8:eth>=.01?.6:eth>=.001?.42:.28;
+  return max*f;
+}
+function computeScore(data,a){
+  let parts,partial=false;
+  if(a.hasHistory&&a.sample>0){
+    const acts=a.actions||{swaps:0,bridges:0,liquidity:0,mints:0};
+    const diversity=[acts.swaps>0,acts.bridges>0,acts.liquidity>0,acts.mints>0,(a.tokenTransfers||0)>0]
+      .filter(Boolean).length*3;
+    parts=[
+      ["Transactions",logPts(a.totalTxs!=null?a.totalTxs:data.outgoing,1000,25),25],
+      ["Active days",logPts(a.activeDays,180,20),20],
+      ["Wallet age",clamp((a.ageDays||0)/730,0,1)*15,15],
+      ["Unique contracts",logPts(a.uniqueContracts,100,15),15],
+      ["Action diversity",diversity,15],
+      ["Balance & tokens",balancePts(data.eth,5)+clamp((a.tokenCount||0)/5,0,1)*5,10]
+    ];
+  }else{
+    partial=true;
+    parts=[
+      ["Outgoing transactions (RPC nonce)",logPts(data.outgoing,1000,60),60],
+      ["ETH balance",balancePts(data.eth,20),20],
+      ["Verified tokens held (USDC / WETH / DAI)",clamp((data.verified.length)/3,0,1)*20,20]
+    ];
+  }
+  const total=Math.round(clamp(parts.reduce((s,p)=>s+p[1],0),0,100));
+  const tier=total>=90?"Base Legend":total>=80?"Base Voyager":total>=60?"Onchain Star":
+             total>=40?"Orbit Rider":total>=20?"Blue Explorer":"New Orb";
+  return {total:total,parts:parts,partial:partial,tier:tier};
+}
+
+/* ---------- rendering ---------- */
+function setStatus(kind,html){
+  const s=$("#status");
+  if(!html){ s.className=""; s.innerHTML=""; return; }
+  s.className="show "+kind; s.innerHTML=html;
+}
+function fmtDate(d){
+  return d?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"—";
+}
+function fmtAmount(n){
+  if(n==null||!isFinite(n)) return "—";
+  if(n!==0&&Math.abs(n)<0.0001) return n.toExponential(2);
+  return n.toLocaleString("en-US",{maximumFractionDigits:n>=1000?2:n>=1?4:6});
+}
+function render(data,a,score,meta){
+  current={data:data,a:a,score:score,meta:meta};
+  $("#results").classList.add("show");
+  const ens=meta.ens||(data.hist&&data.hist.info&&data.hist.info.ens_domain_name)||null;
+  current.ens=ens;
+  $("#walletTitle").textContent=ens?ens+" is in orbit":"Wallet in orbit";
+  $("#walletKicker").textContent=(data.hist&&data.hist.info&&data.hist.info.is_contract)?"Contract address · Base mainnet":"Base mainnet · chain 8453";
+  $("#addrLine").textContent=data.address;
+  $("#explorerLink").href="https://basescan.org/address/"+data.address;
+  $("#tier").textContent=score.tier+(score.partial?" (partial)":"");
+  $("#scoreMode").textContent=score.partial
+    ? "Partial score — history indexer unreachable, so this uses live RPC data only (outgoing txs, balance, verified tokens). Not comparable with a full score."
+    : (a.capped?"History sampled at the most recent 1,000 transactions.":"Full history score.");
+  countUp($("#scoreNum"),score.total,0,"");
+  requestAnimationFrame(()=>{ $("#ringFg").style.strokeDashoffset=String(596.9*(1-score.total/100)); });
+
+  $("#breakdown").innerHTML=score.parts.map(p=>
+    '<div class="bar-row"><div class="bar-top"><span>'+esc(p[0])+'</span><span>'+p[1].toFixed(1)+" / "+p[2]+'</span></div>'
+    +'<div class="bar"><i data-w="'+clamp(p[1]/p[2]*100,0,100)+'"></i></div></div>').join("");
+  setTimeout(()=>$$("#breakdown .bar i").forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+"%",i*110)),80);
+
+  const noHist=!a.hasHistory||!a.sample;
+  const miss=noHist?"Indexer unreachable — not zero, just unknown":"";
+  const sampleNote=a.capped?"In the last 1,000 txs sampled":"";
+  const acts=a.actions||{};
+  const stats=[
+    {ic:"Ξ",num:data.eth,dec:data.eth!=null&&data.eth<1?6:4,l:"ETH balance",note:data.rpcUrl?"Live from Base RPC":"From indexer"},
+    {ic:"↕",num:a.totalTxs,l:"Total transactions",note:noHist?miss:"Indexer count, in + out"},
+    {ic:"↗",num:data.outgoing,l:"Outgoing transactions",note:"Account nonce, live RPC"},
+    {ic:"⇄",num:a.tokenTransfers,l:"Token transfers",note:noHist?miss:""},
+    {ic:"☀",num:a.activeDays,l:"Active days",note:noHist?miss:sampleNote},
+    {ic:"◐",num:a.activeWeeks,l:"Active weeks",note:noHist?miss:sampleNote},
+    {ic:"◑",num:a.activeMonths,l:"Active months",note:noHist?miss:sampleNote},
+    {ic:"◎",num:a.ageDays,l:"Wallet age (days)",note:noHist?miss:(a.capped?"At least — sample capped":"Since first transaction")},
+    {ic:"⬡",num:a.uniqueContracts,l:"Unique contracts used",note:noHist?miss:sampleNote},
+    {ic:"⇋",num:acts.swaps,l:"Swaps detected",note:noHist?miss:"Method-name heuristic"},
+    {ic:"⛓",num:acts.bridges,l:"Bridges detected",note:noHist?miss:"Method-name heuristic"},
+    {ic:"≈",num:acts.liquidity,l:"Liquidity actions",note:noHist?miss:"Method-name heuristic"},
+    {ic:"✦",num:acts.mints,l:"NFT / token mints",note:noHist?miss:"Mint heuristic"},
+    {ic:"◔",text:fmtDate(a.first),l:"First transaction",note:noHist?miss:(a.capped?"Earliest in sample":"UTC")},
+    {ic:"◕",text:fmtDate(a.last),l:"Last transaction",note:noHist?miss:"UTC"},
+    {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:(a.gasIsSample?"Summed from sampled txs":"Indexer total")}
+  ];
+  $("#statsGrid").innerHTML=stats.map((s,i)=>
+    '<article class="stat glass reveal" data-fx="bounce" style="transition-delay:'+((i%4)*70)+'ms">'
+    +'<div class="ic">'+esc(s.ic)+'</div><div class="v" data-stat="'+i+'">'
+    +(s.text!=null?esc(s.text):(s.num==null?"—":"0"))+'</div>'
+    +'<div class="l">'+esc(s.l)+'</div>'
+    +(s.note?'<div class="note">'+esc(s.note)+"</div>":"")+"</article>").join("");
+  stats.forEach((s,i)=>{ if(s.num!=null) countUp(document.querySelector('[data-stat="'+i+'"]'),s.num,s.dec||0,""); });
+
+  $("#tokenNote").textContent=a.tokensFromIndexer
+    ? "From the Blockscout indexer. Amounts only — no prices fetched, so nothing is ranked by dollar value."
+    : "Indexer unavailable, so only the three onchain-verified tokens (USDC, WETH, DAI) were checked directly by RPC. Other tokens may exist.";
+  $("#tokenList").innerHTML=(a.tokens&&a.tokens.length)?a.tokens.map(t=>
+    '<div class="row-item"><div class="token-orb">'+esc(String(t.symbol).slice(0,2).toUpperCase())+'</div>'
+    +'<div class="main"><div class="t">'+esc(t.symbol)+'</div><div class="s">'+esc(t.name)
+    +(t.address?" · "+esc(shortAddr(t.address)):"")+'</div></div>'
+    +'<div class="amt">'+esc(fmtAmount(t.amount))+"</div></div>").join("")
+    : '<div class="empty">No token balances found in the data we could reach. '+(a.tokensFromIndexer?"This wallet may only hold ETH.":"Only USDC, WETH and DAI could be checked — that does not mean the wallet is empty.")+"</div>";
+
+  $("#contractNote").textContent=noHist
+    ? "Needs transaction history, and the indexer is unreachable right now. Re-check in a bit — the RPC numbers above are still real."
+    : "Contracts this wallet sent transactions to"+(a.capped?", in the last 1,000 transactions":"")+". Names shown when the indexer knows them.";
+  $("#contractList").innerHTML=(a.topContracts&&a.topContracts.length)?a.topContracts.map((c,i)=>
+    '<div class="row-item"><div class="token-orb">'+(i+1)+'</div>'
+    +'<div class="main"><div class="t">'+esc(c.name||shortAddr(c.address))+'</div>'
+    +'<div class="s"><a href="https://basescan.org/address/'+esc(c.address)+'" target="_blank" rel="noopener noreferrer">'+esc(shortAddr(c.address))+" ↗</a></div></div>"
+    +'<div class="amt">'+fmtNum(c.count)+'<div class="s">txs</div></div></div>').join("")
+    : '<div class="empty">'+(noHist?"History unavailable right now — unknown, not zero.":"No outgoing contract calls in the sampled history.")+"</div>";
+
+  $$("#results .reveal").forEach((el,i)=>setTimeout(()=>el.classList.add("in"),60+i*55));
+  bindTilt($("#results"));
+  if(score.total>=60){
+    document.body.classList.add("celebrating"); confettiRain(120);
+    setTimeout(()=>document.body.classList.remove("celebrating"),4200);
+    say(score.total+"! "+score.tier+"! Orbital is dancing for you.",6000);
+  }else if(score.total>=35){ confettiRain(45); say(score.total+" — "+score.tier+". A real orbit is forming.",5500); }
+  else say(score.partial?"Partial scan only — the indexer is hiding. The RPC numbers are real.":"Every legend started as a New Orb. Keep flying.",5500);
+}
+
+/* ---------- main check flow ---------- */
+async function runCheck(raw){
+  const seq=++checkSeq;
+  const btn=$("#checkBtn"); btn.disabled=true;
+  document.body.classList.add("scanning");
+  say("Scanning the blue… hold on to your helmet.");
+  setStatus("info",'<span class="spinner"></span>Contacting Base RPC and the Blockscout indexer in parallel…');
+  let txNotice="";
+  try{
+    let resolved=await resolveInput(raw);
+    if(resolved.type==="tx"){
+      setStatus("info",'<span class="spinner"></span>That is a transaction hash — fetching it from Base RPC…');
+      const {results}=await rpcBatch([
+        {method:"eth_getTransactionByHash",params:[resolved.hash]},
+        {method:"eth_getTransactionReceipt",params:[resolved.hash]}
+      ]);
+      const tx=results[0],rc=results[1];
+      if(!tx) throw new Error("That transaction hash was not found on Base mainnet. Check the chain and the hash, then try again.");
+      const val=tx.value?parseFloat(formatUnits(BigInt(tx.value),18)):0;
+      txNotice="<b>Transaction found.</b> "+esc(shortAddr(resolved.hash))
+        +" · from "+esc(shortAddr(tx.from))+" · to "+esc(tx.to?shortAddr(tx.to):"contract creation")
+        +" · "+esc(fmtAmount(val))+" ETH"
+        +(tx.blockNumber?" · block "+fmtNum(parseInt(tx.blockNumber,16)):" · pending")
+        +(rc?(" · "+(rc.status==="0x1"?"succeeded":"failed")):"")
+        +'. <a href="https://basescan.org/tx/'+esc(resolved.hash)+'" target="_blank" rel="noopener noreferrer">View on Basescan ↗</a>'
+        +"<br>Now scanning the sender wallet:";
+      resolved={type:"address",address:tx.from};
+      say("Found your transaction! Now scanning the sender.");
+    }
+    const data=await fetchWallet(resolved.address);
+    if(seq!==checkSeq) return;
+    const a=analyse(data), score=computeScore(data,a);
+    render(data,a,score,{ens:resolved.ens||null});
+    try{
+      const u=new URL(location.href); u.searchParams.set("address",resolved.ens||data.address);
+      history.replaceState(null,"",u.toString());
+    }catch(e){}
+    const notes=[];
+    if(txNotice) notes.push(txNotice);
+    if(!data.hist) notes.push("<b>History indexer unreachable.</b> Blockscout did not answer (it sometimes blocks or rate-limits), so this is a live RPC-only scan: balance, outgoing transactions and the three verified tokens are real, history is <b>unknown — not zero</b>, and the score is labelled partial. Re-check in a little while for the full orbit.");
+    else if(a.capped) notes.push("<b>Busy wallet:</b> history was sampled at the most recent 1,000 transactions, so active days, age, contracts and action counts describe that sample.");
+    if(data.block) notes.push("Live at Base block <b>"+fmtNum(data.block)+"</b>"+(data.rpcUrl?" via "+esc(data.rpcUrl.replace("https://","")):"")+".");
+    setStatus(!data.hist?"warn":"info",notes.join("<br>"));
+    $("#results").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
+  }catch(e){
+    if(seq!==checkSeq) return;
+    setStatus("err","<b>Orbital hit some space weather.</b><br>"+esc(e.message||String(e)));
+    say("Hmm. Space weather. Check that address and try again.",5000);
+  }finally{
+    if(seq===checkSeq){ btn.disabled=false; document.body.classList.remove("scanning"); }
+  }
+}
+
+/* ---------- share card PNG ---------- */
+function drawShareCard(){
+  if(!current){ toast("Scan a wallet first, then I will paint your card."); return; }
+  const {data,a,score}=current;
+  const cv=document.createElement("canvas"); cv.width=1200; cv.height=630;
+  const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,1200,630);
+  g.addColorStop(0,"#03033a"); g.addColorStop(.5,"#0000c8"); g.addColorStop(1,"#02021c");
+  x.fillStyle=g; x.fillRect(0,0,1200,630);
+  let seed=8453; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  for(let i=0;i<220;i++){
+    x.beginPath(); x.arc(rnd()*1200,rnd()*630,rnd()*2.2+.4,0,7);
+    x.fillStyle=rnd()>.8?"rgba(56,225,255,.95)":"rgba(220,238,255,.85)"; x.fill();
+  }
+  /* planet + orbit rings */
+  const pg=x.createRadialGradient(960,180,10,1010,250,230);
+  pg.addColorStop(0,"#8fd8ff"); pg.addColorStop(.35,"#2450ff"); pg.addColorStop(.75,"#0000ff"); pg.addColorStop(1,"rgba(0,0,90,0)");
+  x.beginPath(); x.arc(1010,250,215,0,7); x.fillStyle=pg; x.fill();
+  x.strokeStyle="rgba(120,210,255,.75)"; x.lineWidth=4;
+  x.beginPath(); x.ellipse(1010,250,300,78,-.32,0,7); x.stroke();
+  x.strokeStyle="rgba(160,140,255,.5)";
+  x.beginPath(); x.ellipse(1010,250,345,92,-.32,0,7); x.stroke();
+  /* coin with the circle-bar mark */
+  const cg=x.createRadialGradient(965,205,8,1010,250,120);
+  cg.addColorStop(0,"#7d95ff"); cg.addColorStop(.55,"#0000ff"); cg.addColorStop(1,"#000078");
+  x.beginPath(); x.arc(1010,250,112,0,7); x.fillStyle=cg; x.fill();
+  x.strokeStyle="rgba(200,230,255,.9)"; x.lineWidth=4; x.stroke();
+  x.beginPath(); x.arc(1010,250,74,0,7); x.fillStyle="#fff"; x.fill();
+  x.fillStyle="#0000e6"; x.fillRect(1004,234,104,32);
+  /* little Orbital */
+  x.beginPath(); x.arc(850,470,58,0,7);
+  const og=x.createRadialGradient(830,445,5,850,470,65);
+  og.addColorStop(0,"#9fdcff"); og.addColorStop(.5,"#2450ff"); og.addColorStop(1,"#000078");
+  x.fillStyle=og; x.fill(); x.strokeStyle="rgba(200,232,255,.95)"; x.lineWidth=4; x.stroke();
+  x.fillStyle="#101a66"; x.fillRect(784,442,20,52); x.fillRect(896,442,20,52);
+  x.fillStyle="#38e1ff"; x.fillRect(789,452,10,32); x.fillRect(901,452,10,32);
+  [[830,472],[872,472]].forEach(p=>{
+    x.beginPath(); x.ellipse(p[0],p[1],11,14,0,0,7); x.fillStyle="#fff"; x.fill();
+    x.beginPath(); x.arc(p[0]+1,p[1]+3,6.5,0,7); x.fillStyle="#05053a"; x.fill();
+    x.beginPath(); x.arc(p[0]+4,p[1],2.4,0,7); x.fillStyle="#fff"; x.fill();
+  });
+  x.beginPath(); x.arc(851,492,14,.15*Math.PI,.85*Math.PI); x.strokeStyle="#05053a"; x.lineWidth=5; x.stroke();
+
+  x.fillStyle="#38e1ff"; x.font="900 25px system-ui,sans-serif";
+  x.fillText("B A S E   O R B I T   3 D",64,82);
+  x.fillStyle="#fff"; x.font="950 150px system-ui,sans-serif";
+  x.fillText(String(score.total),58,238);
+  x.font="800 24px system-ui,sans-serif"; x.fillStyle="#a9c8ff";
+  x.fillText("OUT OF 100 · BASE ACTIVITY SCORE"+(score.partial?" (PARTIAL)":""),64,272);
+  x.fillStyle="#fff"; x.font="950 54px system-ui,sans-serif";
+  x.fillText(score.tier,64,330);
+  x.font="700 29px ui-monospace,monospace"; x.fillStyle="#cfe6ff";
+  x.fillText(current.ens||shortAddr(data.address),64,362);
+  const rows=[
+    ["Transactions",a.totalTxs!=null?fmtNum(a.totalTxs):"unknown (indexer down)"],
+    ["Outgoing",data.outgoing!=null?fmtNum(data.outgoing):"—"],
+    ["Active days",a.activeDays!=null?fmtNum(a.activeDays)+(a.capped?" (sampled)":""):"unknown"],
+    ["ETH balance",data.eth!=null?fmtAmount(data.eth)+" ETH":"—"]
+  ];
+  rows.forEach((r,i)=>{
+    const y=414+i*38;
+    x.font="750 25px system-ui,sans-serif"; x.fillStyle="#8fb4e8"; x.fillText(r[0],64,y);
+    x.font="900 27px system-ui,sans-serif"; x.fillStyle="#fff"; x.fillText(r[1],290,y);
+  });
+  x.font="900 27px system-ui,sans-serif"; x.fillStyle="#fff";
+  x.fillText("Based On Base 🟦   ·   Built by @Novelp99",64,606);
+  x.font="650 19px system-ui,sans-serif"; x.fillStyle="#8fb4e8";
+  x.fillText("Unofficial. Base has no official points programme — this score is ours.",64,570);
+  cv.toBlob(b=>{
+    if(!b){ toast("Card painting failed in this browser."); return; }
+    const url=URL.createObjectURL(b), l=document.createElement("a");
+    l.href=url; l.download="base-orbit-3d-"+data.address.slice(2,8)+".png";
+    document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Share card downloaded. Based On Base 🟦");
+  },"image/png");
+}
+
+/* ---------- actions ---------- */
+async function copyText(t,msg){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove();
+  }
+  toast(msg);
+}
+$("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); runCheck($("#addrInput").value); });
+$("#demoBtn").addEventListener("click",()=>{ $("#addrInput").value="vitalik.eth"; runCheck("vitalik.eth"); });
+$("#copyAddr").addEventListener("click",()=>current&&copyText(current.data.address,"Address copied."));
+$("#copyShare").addEventListener("click",()=>{
+  if(!current) return;
+  const u=new URL(location.href); u.searchParams.set("address",current.ens||current.data.address);
+  copyText(u.toString(),"Share link copied — it auto-checks after entering.");
+});
+$("#recheck").addEventListener("click",()=>current&&runCheck(current.data.address));
+$("#downloadCard").addEventListener("click",drawShareCard);
+
+/* deep link: works after the splash tap (music needs a gesture) */
+(function(){
+  try{
+    const p=new URLSearchParams(location.search);
+    const a=p.get("address")||p.get("wallet")||p.get("q");
+    if(a){ pendingAddress=a; $("#addrInput").value=a; }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
