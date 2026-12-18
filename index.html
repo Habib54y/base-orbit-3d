@@ -314,16 +314,20 @@ footer a{font-weight:900;text-decoration:none}
   html{scroll-behavior:auto}
 }
 
-/* ---- Novelp99 character + 10s MJ-style dance ---- */
-.novel-char{position:relative;width:clamp(160px,36vw,220px);aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.novel-char img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:2;
- border:3px solid rgba(80,180,255,.9);box-shadow:0 0 0 5px rgba(0,0,255,.35),0 0 34px rgba(0,120,255,.85),0 0 70px rgba(0,220,255,.4),0 22px 34px rgba(0,0,0,.5);
- animation:ncFloat 3.2s ease-in-out infinite;transform-origin:50% 85%}
-@keyframes ncFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
-.nc-floor{position:absolute;left:8%;right:8%;bottom:-12px;height:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,140,255,.65),transparent 70%);filter:blur(3px);z-index:1}
-.nc-spot{position:absolute;inset:-38% -22% -6%;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none;
+/* ---- Novelp99 character + 10s MJ-style dance ----
+   Full-body transparent cut-out (428x1200, head to feet): no circle,
+   no frame, no photo box. Sized by HEIGHT so the legs are always in. */
+.novel-char{position:relative;width:auto;height:clamp(300px,36vw,400px);aspect-ratio:428/1200;margin:0 auto;
+ cursor:pointer;-webkit-tap-highlight-color:transparent;filter:none}
+.novel-char img{width:100%;height:100%;object-fit:contain;border-radius:0;border:0;box-shadow:none;
+ display:block;position:relative;z-index:2;
+ filter:drop-shadow(0 0 16px rgba(0,140,255,.75)) drop-shadow(0 16px 20px rgba(0,0,0,.55));
+ animation:ncFloat 3.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes ncFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.nc-floor{position:absolute;left:-24%;right:-24%;bottom:-4px;height:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,140,255,.65),transparent 70%);filter:blur(3px);z-index:1}
+.nc-spot{position:absolute;inset:-16% -70% -2%;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none;
  background:conic-gradient(from 180deg at 50% 0%,transparent 42%,rgba(160,220,255,.5) 50%,transparent 58%);filter:blur(6px)}
-.nc-tap{position:absolute;z-index:3;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;
+.nc-tap{position:absolute;z-index:3;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;
  color:#bfe4ff;background:rgba(0,0,80,.65);border:1px solid rgba(100,190,255,.6);padding:3px 10px;border-radius:999px;animation:ncFloat 2s ease-in-out infinite}
 .novel-char.mj .nc-spot{opacity:1}
 .novel-char.mj .nc-floor{background:radial-gradient(ellipse,rgba(120,220,255,.95),rgba(0,0,255,.4) 55%,transparent 75%)}
@@ -354,6 +358,28 @@ footer a{font-weight:900;text-decoration:none}
  100%{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.novel-char img,.novel-char.mj img{animation:none}}
 #splash .nc-tap{display:none}
+/* splash: character scales with the screen height, so the full body,
+   the enter button and the credit all stay on a phone screen */
+#splash .novel-char{height:clamp(205px,32dvh,340px)}
+.splash-stage{min-height:0;align-items:flex-end;margin:4px 0 0}
+#splash{overflow-y:auto;justify-content:safe center}
+.hero-stage .bubble{margin-top:40px} /* room for the tap pill under his feet */
+@media(max-width:540px){
+  .novel-char{height:305px}
+  #splash .novel-char{height:clamp(200px,31dvh,280px)}
+  .splash-stage{min-height:0}
+  .hero-stage .bubble{max-width:218px}
+  .stage-row{align-items:center}
+  .stage-row .coin-scene.big{width:140px;height:140px}
+}
+@media(max-height:800px){
+  #splash{padding:12px 16px}
+  .splash-title{margin-top:4px}
+  #enterBtn{margin-top:8px;padding:16px 32px}
+  .splash-credit{margin-top:10px}
+  #splash .xpost.compact{margin-top:8px}
+  .splash-note{margin-top:8px}
+}
 </style>
 </head>
 <body class="locked">
@@ -624,15 +650,15 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
     <h3>Where the data comes from</h3>
     <ul>
       <li><b>Always live from Base RPC</b> (<code>mainnet.base.org</code>, falling back to <code>base-rpc.publicnode.com</code>): ETH balance, outgoing transaction count (the account nonce), latest block, and transaction-hash lookups.</li>
-      <li><b>History from the public Base Blockscout indexer</b> (no key): the legacy <code>base.blockscout.com/api</code> for the full transaction, internal-ETH and NFT lists in big pages, and <code>api/v2</code> for ERC-20 transfers with decoded method names, token balances and contract names — with the other API as fallback. Basescan is linked for viewing, but is not used as a data API here.</li>
+      <li><b>History from Alchemy</b> (the builder's free Base Mainnet app, locked to this domain): <code>alchemy_getAssetTransfers</code> staged for speed — top-level transactions and internal ETH first, then ERC-20, then NFTs — plus token balances. Zero-value contract calls (approvals, check-ins) count as transactions; <b>failed transactions do not appear in transfer data</b>, and gas used is shown as unknown rather than guessed. If Alchemy fails, the public Blockscout indexer is the fallback. Basescan is linked for viewing, but is not used as a data API here.</li>
       <li><b>ENS names</b> resolve through <code>api.ensideas.com</code>.</li>
       <li><b>If the indexer is unreachable</b> (it sometimes blocks or rate-limits), the site does not invent history. It falls back to RPC-only data — balance, outgoing transactions, and three onchain-verified tokens (USDC, WETH, DAI) — says so on screen, and labels the score <b>partial</b>. Missing history is never shown as zero activity.</li>
     </ul>
     <h3>Limits you should know</h3>
     <ul>
-      <li><b>The full history is loaded</b> — every transaction page, every ERC-20 transfer, NFT transfers and internal ETH transfers, in parallel, with a progress count while it runs. One disclosed safety cap: wallets past <b>10,000 transactions</b> are analysed on their most recent 10,000, and the page says so. Counts are derived from the fetched rows themselves, because the indexer's own counters were caught returning 0 for a 3,146-transaction wallet.</li>
-      <li><b>Swaps are detected three ways, each transaction counted once:</b> (1) the contract method itself says swap (<code>swap*</code>, <code>exactInput/Output</code>, aggregator swap methods and computed function selectors); (2) <b>flow evidence</b> — this wallet sent one token and received another in the same transaction, sent a token and received ETH inside it, or sent ETH and received a token, whatever the router is called; (3) router or smart-account bundled calls (<code>execute</code>, <code>multicall</code>, <code>handleOps</code>) the wallet initiated with token movement. Approvals, plain transfers, airdrops, claims, WETH wrapping, deposits, staking, bridges, liquidity and NFT marketplace orders are <b>not</b> counted as swaps, and failed transactions never count. It is still a detected count, not a protocol-by-protocol decode: a swap whose other leg went to a different address, or that the indexer never surfaced, can be missed — so treat it as a solid floor, never an invented total.</li>
-      <li><b>Bridges and liquidity</b> are detected by decoded method names and computed selectors. <b>NFT mints</b> are transactions where an NFT was born (transferred from the zero address) to this wallet in a transaction it sent or authorised as a smart account — airdropped mints do not count. If the indexer refuses part of a list, the page says &ldquo;at least&rdquo; instead of pretending.</li>
+      <li><b>The full history is loaded</b> — every transaction page, every ERC-20 transfer, NFT transfers and internal ETH transfers, in parallel, with a progress count while it runs. One disclosed safety cap: unusually large, often spam-filled histories are capped per stream, and the page says so. Counts are derived from the fetched rows themselves, because the indexer's own counters were caught returning 0 for a 3,146-transaction wallet.</li>
+      <li><b>Swaps are detected from real flows (plus methods when the fallback indexer supplies them), each transaction counted once:</b> fast Alchemy data has no method names, so flow evidence does the work and one-legged swaps can be missed; (1) the contract method itself says swap (<code>swap*</code>, <code>exactInput/Output</code>, aggregator swap methods and computed function selectors); (2) <b>flow evidence</b> — this wallet sent one token and received another in the same transaction, sent a token and received ETH inside it, or sent ETH and received a token, whatever the router is called; (3) router or smart-account bundled calls (<code>execute</code>, <code>multicall</code>, <code>handleOps</code>) the wallet initiated with token movement. Approvals, plain transfers, airdrops, claims, WETH wrapping, deposits, staking, bridges, liquidity and NFT marketplace orders are <b>not</b> counted as swaps, and failed transactions never count. It is still a detected count, not a protocol-by-protocol decode: a swap whose other leg went to a different address, or that the indexer never surfaced, can be missed — so treat it as a solid floor, never an invented total.</li>
+      <li><b>Bridges</b> are transactions you sent to verified bridge contracts (Base standard bridge and messenger, Relay, Across) — or bridge methods when the fallback indexer supplies them — so a bridge through an unlisted contract can be missed. <b>Liquidity</b> is position-manager contracts (Uniswap v3/v4) or liquidity methods. <b>NFT mints</b> are transactions where an NFT was born (transferred from the zero address) to this wallet in a transaction it sent or authorised as a smart account — airdropped mints do not count. If the indexer refuses part of a list, the page says &ldquo;at least&rdquo; instead of pretending.</li>
       <li>Token balances are shown as token amounts only. No prices are fetched, so no dollar values are guessed.</li>
     </ul>
     <h3>The 0–100 Base Activity Score (ours, documented)</h3>
@@ -702,7 +728,7 @@ function coinHTML(big){
 }
 function mascotSVG(){
  return '<div class="mascot novel-char" role="button" tabindex="0" aria-label="Novelp99 character — tap to dance">'
-  +'<div class="nc-spot"></div><img src="novelp99.jpg" alt="Novelp99">'
+  +'<div class="nc-spot"></div><img src="novelp99-character.png" alt="Novelp99" width="428" height="1200">'
   +'<div class="nc-floor"></div><span class="nc-tap">Tap me \uD83D\uDD7A</span></div>';
 }
 $$("[data-coin]").forEach(el=>el.innerHTML=coinHTML(el.dataset.coin==="big"));
@@ -1505,8 +1531,89 @@ async function fetchLegacy(address,action,progress,key,offset){
    (5 requests); render RPC basics <1s, core cards the moment txlist
    lands, refine swaps when token flows land; NFT/info/names in the
    background, never blocking. One retry max, hard timeouts. */
+
+/* ---- ALCHEMY FAST SCAN (2026-12-19) ----
+   Owner's free Alchemy Base Mainnet key, domain allowlist
+   habib54y.github.io only (frontend keys are visible by design;
+   the allowlist is the protection). Staged so main numbers land
+   first: external+internal -> ERC-20 -> NFTs in background.
+   External transfers (zero-value included) are the top-level
+   transactions, so approvals/check-ins count; failed txs do not
+   appear in transfer data and are disclosed. No method names or
+   gas in this API: swaps are flow-evidence, bridges/liquidity are
+   verified bridge/position-manager contracts, gas shows unknown.
+   Blockscout below remains only as fallback if Alchemy fails. */
+const ALCHEMY_URL="https://base-mainnet.g.alchemy.com/v2/alch_dVXa8ecxXVBJyQwMOYLBT";
+async function alchCall(method,params){
+  let last=null;
+  for(let i=0;i<4;i++){
+    try{
+      const r=await fetchTO(ALCHEMY_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method:method,params:params})},16000);
+      const j=await r.json().catch(()=>null);
+      if(r.status===429||(j&&j.error&&j.error.code===429)){ await sleep(500*(i+1)); continue; }
+      if(!r.ok||!j||j.error) throw new Error("Alchemy "+((j&&j.error&&j.error.message)||("HTTP "+r.status)));
+      return j.result;
+    }catch(e){ last=e; if(e&&e.name==="AbortError") break; await sleep(400); }
+  }
+  throw last||new Error("Alchemy unreachable");
+}
+async function alchTransfers(address,field,cats,excludeZero,capPages){
+  const out=[]; let pk=null,pages=0;
+  while(pages<capPages){
+    const q={fromBlock:"0x0",toBlock:"latest",category:cats,withMetadata:true,
+      excludeZeroValue:!!excludeZero,maxCount:"0x3e8",order:"asc"};
+    q[field]=address; if(pk) q.pageKey=pk;
+    const r=await alchCall("alchemy_getAssetTransfers",[q]); pages++;
+    out.push.apply(out,r.transfers||[]); pk=r.pageKey||null;
+    if(!pk) break;
+  }
+  return {rows:out,capped:!!pk};
+}
+async function alchBoth(address,cats,excludeZero,capPages){
+  const [a,b]=await Promise.all([
+    alchTransfers(address,"fromAddress",cats,excludeZero,capPages),
+    alchTransfers(address,"toAddress",cats,excludeZero,capPages)]);
+  const seen=new Map();
+  a.rows.concat(b.rows).forEach(x=>seen.set(x.uniqueId||x.hash+x.category+x.from+x.to,x));
+  return {rows:Array.from(seen.values()),capped:a.capped||b.capped};
+}
+const alchVal=x=>{ try{ return BigInt((x.rawContract&&x.rawContract.value)||"0x0").toString(); }catch(e){ return "0"; } };
+async function alchemyHistory(data,address,progress,stage,coreP){
+  const core=await coreP;               /* throws -> caller falls back */
+  const ext=core.ext.rows, h={info:null,tokenBalances:null,
+    txs:ext.map(x=>({hash:low(x.hash),from:low(x.from),to:x.to?low(x.to):null,toName:null,
+      value:alchVal(x),time:x.metadata?Date.parse(x.metadata.blockTimestamp):0,
+      gasUsed:0,method:null,block:parseInt(x.blockNum,16),selector:null,failed:false})),
+    capped:core.ext.capped,erc20:[],erc20Capped:false,erc20Failed:false,erc20Pending:true,
+    internal:core.int.rows.map(x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
+      value:alchVal(x),failed:false})),
+    internalIncomplete:core.int.capped,nfts:[],nftIncomplete:false,nftPending:true};
+  data.hist=h; data.source="alchemy"; progress("txs",h.txs.length);
+  stage(); /* MAIN DETAILS: txs, days, age, contracts, bridges */
+  try{
+    const [erc,bal]=await Promise.all([
+      alchBoth(address,["erc20"],false,10),
+      alchCall("alchemy_getTokenBalances",[address,"erc20"]).catch(()=>null)]);
+    h.erc20=erc.rows.map(x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
+      token:low(x.rawContract&&x.rawContract.address),method:null,selector:null}));
+    h.erc20Capped=erc.capped; if(erc.capped) h.capped=true;
+    if(bal&&bal.tokenBalances) data.alchTokenCount=
+      bal.tokenBalances.filter(t=>{ try{ return BigInt(t.tokenBalance||"0x0")>0n; }catch(e){ return false; } }).length;
+    progress("transfers",h.erc20.length);
+  }catch(e){ h.erc20Failed=true; }
+  h.erc20Pending=false; stage(); /* swaps with real token flows */
+  try{
+    const n=await alchBoth(address,["erc721","erc1155","specialnft"],false,8);
+    h.nfts=n.rows.map(x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
+      token:low(x.rawContract&&x.rawContract.address),method:null,selector:null}));
+    h.nftIncomplete=n.capped; progress("nfts",h.nfts.length);
+  }catch(e){ h.nftIncomplete=true; }
+  h.nftPending=false; data.pending=false;
+  return true;
+}
 async function fetchWallet(address,onProgress,onStage){
-  const cacheKey="baseOrbitScan:"+address.toLowerCase();
+  const cacheKey="baseOrbitScan2:"+address.toLowerCase();
   try{ const c=JSON.parse(sessionStorage.getItem(cacheKey)||"null");
     if(c&&Date.now()-c.t<600000&&c.data&&c.data.hist) return c.data; }catch(e){}
   const enc=encodeURIComponent(address);
@@ -1532,7 +1639,11 @@ async function fetchWallet(address,onProgress,onStage){
      queries NEVER compete: RPC+counters (light) -> txlist ALONE ->
      token flows -> NFTs. Main numbers = one uncontended query. */
   const rpcP=rpcBatch(rpcReqs).catch(()=>null);
-  const cntP=bsGet("/addresses/"+enc+"/counters").catch(()=>null);
+  const alchCoreP=Promise.all([alchBoth(address,["external"],false,10),
+      alchBoth(address,["internal"],true,6)])
+    .then(r=>({ext:r[0],int:r[1]}));
+  alchCoreP.catch(()=>{}); /* handled below */
+  const cntP=Promise.resolve(null); /* Blockscout counters only in fallback */
   let range=null;
 
   const rpc=await rpcP;
@@ -1549,6 +1660,11 @@ async function fetchWallet(address,onProgress,onStage){
   cntP.then(cnt=>{ if(cnt&&Number(cnt.transactions_count)>0&&!data.hist){
     data.counters={txs:Number(cnt.transactions_count),
     transfers:Number(cnt.token_transfers_count)||null,gas:Number(cnt.gas_usage_count)||null}; stage(); } });
+  try{
+    await alchemyHistory(data,address,progress,stage,alchCoreP);
+    try{ sessionStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),data:data})); }catch(e){}
+    return data;
+  }catch(e){ data.hist=null; data.source=null; data.pending=true; /* fall through to Blockscout */ }
   const tx=await fetchTxList(address,progress).catch(()=>null); /* alone, uncontended */
   if(!rpc&&!tx) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
   if(!tx){ data.pending=false; return data; } /* honest RPC-only */
@@ -1620,6 +1736,15 @@ const SEL={
   mint:new Set("40c10f19 a0712d68 40d097c3 a1448194 2db11544".split(" ").map(s=>"0x"+s)),
   never:new Set("095ea7b3 a9059cbb 23b872dd a22cb465 d505accf".split(" ").map(s=>"0x"+s))
 };
+/* Verified 2026-12-19: Base docs predeploys (L2StandardBridge,
+   L2CrossDomainMessenger, L2ERC721Bridge), Relay Depository/Receiver
+   (L2Beat), Across SpokePool Base; Uniswap docs v3/v4 position managers. */
+const BRIDGE_CONTRACTS=new Set(["0x4200000000000000000000000000000000000010",
+  "0x4200000000000000000000000000000000000007","0x4200000000000000000000000000000000000014",
+  "0x4cd00e387622c35bddb9b4c962c136462338bc31","0xa5f565650890fba1824ee0f21ebbbf660a179934",
+  "0x09aea4b2242abc8bb4bb78d537a67a245a7bec64"]);
+const LIQ_CONTRACTS=new Set(["0x03a520b32c04bf3beef7beb72e919cf822ed34f1",
+  "0x7c5f5a4bbd8fd63184577525326123b519429bdc"]);
 const WETH_L="0x4200000000000000000000000000000000000006";
 const ZERO="0x0000000000000000000000000000000000000000";
 function detectActions(me,txs,erc20,nfts,internal){
@@ -1664,8 +1789,8 @@ function detectActions(me,txs,erc20,nfts,internal){
     const walletFlow=tokenFlow||r.ethIn||r.ethOut||r.nftFlow;
     if(!own&&!walletFlow) return;
     const never=SEL.never.has(sel)||NEVER_NAME.test(m);
-    const isLiq=SEL.liquidity.has(sel)||LIQ_NAME.test(m);
-    const isBridge=SEL.bridge.has(sel)||BRIDGE_NAME.test(m);
+    const isLiq=SEL.liquidity.has(sel)||LIQ_NAME.test(m)||(own&&r.tx&&LIQ_CONTRACTS.has(r.tx.to));
+    const isBridge=SEL.bridge.has(sel)||BRIDGE_NAME.test(m)||(own&&r.tx&&BRIDGE_CONTRACTS.has(r.tx.to));
     if(isLiq&&(own||walletFlow)) liquidity.add(r.hash);
     if(isBridge&&(own||walletFlow)) bridges.add(r.hash);
 
@@ -1755,7 +1880,7 @@ function analyse(data){
       .sort((a,b)=>rank(a.symbol)-rank(b.symbol)).slice(0,8);
     out.tokenCount=list.length; out.tokensFromIndexer=true;
   }else{
-    out.tokens=data.verified; out.tokenCount=data.verified.length; out.tokensFromIndexer=false;
+    out.tokens=data.verified; out.tokenCount=data.alchTokenCount!=null?data.alchTokenCount:data.verified.length; out.tokensFromIndexer=false;
   }
   return out;
 }
@@ -1840,12 +1965,12 @@ function render(data,a,score,meta){
   setTimeout(()=>$$("#breakdown .bar i").forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+"%",i*110)),80);
 
   const noHist=!a.hasHistory||!a.sample;
-  const miss=noHist?(data.pending?"Loading history…":"Indexer unreachable — not zero, just unknown"):"";
+  const miss=noHist?(data.pending?"Loading history…":(data.hist?"No transactions found on Base":"Indexer unreachable — not zero, just unknown")):"";
   const sampleNote=a.capped?"Most recent 10,000 txs":"Full history";
   const acts=a.actions||{};
   const stats=[
     {ic:"Ξ",num:data.eth,dec:data.eth!=null&&data.eth<1?6:4,l:"ETH balance",note:data.rpcUrl?"Live from Base RPC":"From indexer"},
-    {ic:"↕",num:(a.totalTxs!=null?a.totalTxs:(data.counters?data.counters.txs:null)),l:"Total transactions",note:noHist?(data.counters?"Indexer total — history loading…":miss):"Loaded in full, in + out"},
+    {ic:"↕",num:(a.totalTxs!=null?a.totalTxs:(data.counters?data.counters.txs:null)),l:"Total transactions",note:noHist?(data.counters?"Indexer total — history loading…":miss):(data.source==="alchemy"?"Top-level, in + out · failed txs excluded":"Loaded in full, in + out")},
     {ic:"↗",num:data.outgoing,l:"Outgoing transactions",note:"Account nonce, live RPC"},
     {ic:"⇄",num:(a.tokenTransfers!=null?a.tokenTransfers:(data.counters?data.counters.transfers:null)),l:"Token transfers",note:noHist?miss:""},
     {ic:"☀",num:a.activeDays,l:"Active days",note:noHist?miss:sampleNote},
@@ -1859,7 +1984,7 @@ function render(data,a,score,meta){
     {ic:"✦",num:acts.mints,l:"NFT mint transactions",note:noHist?miss:((data.hist&&data.hist.nftPending)?"Loading NFTs in background…":a.nftIncomplete?"At least — indexer cut the NFT list":"NFTs born to this wallet")},
     {ic:"◔",text:fmtDate(a.first),l:"First transaction",note:noHist?miss:(a.capped?"Earliest loaded":"UTC")},
     {ic:"◕",text:fmtDate(a.last),l:"Last transaction",note:noHist?miss:"UTC"},
-    {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:"Summed from your outgoing txs"}
+    {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:(a.gasUsed==null?"Not in fast transfer data — unknown":"Summed from your outgoing txs")}
   ];
   $("#statsGrid").innerHTML=stats.map((s,i)=>
     '<article class="stat glass reveal" data-fx="bounce" style="transition-delay:'+((i%4)*70)+'ms">'
@@ -1906,7 +2031,7 @@ async function runCheck(raw){
   const btn=$("#checkBtn"); btn.disabled=true;
   document.body.classList.add("scanning");
   say("Scanning the blue… hold on to your helmet.");
-  setStatus("info",'<span class="spinner"></span>Contacting Base RPC and the Blockscout indexer in parallel…');
+  setStatus("info",'<span class="spinner"></span>Contacting Base RPC and Alchemy in parallel…');
   let txNotice="";
   try{
     let resolved=await resolveInput(raw);
@@ -1958,8 +2083,8 @@ async function runCheck(raw){
     else{
       notes.push("<b>Full history loaded in "+elapsed()+":</b> "+fmtNum(a.sample)+" transactions"
         +(a.tokenTransfers!=null?", "+fmtNum(a.tokenTransfers)+" token transfers":"")
-        +" — every page the indexer would give, not a sample.");
-      if(a.capped) notes.push("<b>Safety cap hit:</b> this wallet has more than 10,000 transactions, so the most recent 10,000 were analysed and counts describe those.");
+        +(data.source==="alchemy"?" via Alchemy — top-level transactions plus token flows, failed transactions excluded.":" — every page the indexer would give, not a sample."));
+      if(a.capped) notes.push("<b>Safety cap hit:</b> this wallet has an unusually large (often spam) history, so counts describe the pages loaded, oldest first.");
       if(a.erc20Failed) notes.push("<b>Token transfers unreachable</b> this time, so swaps could only be detected from transaction methods — re-check for the full count.");
       if(a.nftIncomplete) notes.push("The indexer refused part of the NFT transfer list, so mints are <b>at least</b> the number shown.");
     }
