@@ -1185,31 +1185,16 @@ function djScheduler(){
 function songEl(){
   if(DJ.song) return DJ.song;
   const a=new Audio("we-own-the-night.mp3"); a.loop=true; a.preload="auto"; a.volume=1;
-  DJ.song=a;
-  try{
-    const ctx=djInit();
-    if(ctx&&DJ.analyser&&!DJ.songSrc){ DJ.songSrc=ctx.createMediaElementSource(a); DJ.songSrc.connect(DJ.analyser); }
-  }catch(e){/* analyser is optional; audio still plays */}
-  return a;
+  DJ.song=a; return a;
 }
-async function startMusic(){
-  const ctx=djInit(); if(!ctx) return false;
-  try{ await ctx.resume(); }catch(e){}
-  if(ctx.state!=="running") return false;   /* autoplay blocked — the splash tap will do it */
+function startMusic(){
   if(DJ.playing) return true;
-  DJ.playing=true; DJ.sectionQueue=[]; DJ.kickQueue=[];
+  const a=songEl(); a.muted=!!DJ.muted;
+  const pr=a.play(); /* synchronous in tap: mobile browsers allow it */
+  DJ.playing=true; DJ.songMode=true;
   document.body.classList.add("music-on"); updateMusicUI();
-  if(!DJ.songFailed){
-    try{
-      const a=songEl(); a.muted=false;
-      await a.play();
-      DJ.songMode=true;
-      $("#sectionLabel").textContent="BASE TO THE MOON · festival EDM · 150 BPM";
-      return true;
-    }catch(e){ DJ.songFailed=true; DJ.songMode=false; }
-  }
-  DJ.nextTime=ctx.currentTime+.07;
-  DJ.timer=setInterval(djScheduler,25); djScheduler();
+  $("#sectionLabel").textContent="BASE TO THE MOON \u00b7 festival EDM \u00b7 150 BPM";
+  if(pr&&pr.catch) pr.catch(()=>{ DJ.playing=false; DJ.songMode=false; document.body.classList.remove("music-on"); updateMusicUI(); });
   return true;
 }
 function stopMusic(){
@@ -1221,7 +1206,7 @@ function stopMusic(){
 }
 function setMuted(m){
   DJ.muted=!!m; sessionStorage.setItem("baseOrbitMuted",DJ.muted?"1":"0");
-  if(DJ.muteGain&&DJ.ctx) DJ.muteGain.gain.setTargetAtTime(DJ.muted?0:.86,DJ.ctx.currentTime,.05);
+  if(DJ.song) DJ.song.muted=DJ.muted; if(DJ.muteGain&&DJ.ctx) DJ.muteGain.gain.setTargetAtTime(DJ.muted?0:.86,DJ.ctx.currentTime,.05);
   updateMusicUI();
 }
 function updateMusicUI(){
@@ -1286,7 +1271,7 @@ $("#splash").addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&!e.target.closest("a")){ e.preventDefault(); enterSite(); }
 });
 updateMusicUI();
-startMusic(); /* try autoplay; if the browser blocks it, the splash tap starts it */
+/* music starts on splash tap only */
 
 /* ================================================================
    DATA — Base mainnet (8453). Live RPC always; Blockscout history
