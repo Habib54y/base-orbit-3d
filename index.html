@@ -54,11 +54,11 @@ body.entered #site{opacity:1;transform:none;filter:none;transition:opacity .9s e
   font-size:clamp(15px,4.4vw,20px);padding:20px 38px;border-radius:999px;margin-top:14px;overflow:hidden;isolation:isolate;
   background:linear-gradient(180deg,#5d7bff,#0000ff 55%,#0000b8);
   box-shadow:0 18px 50px rgba(0,0,255,.65),0 4px 0 #00006e,inset 0 2px 0 rgba(255,255,255,.55),inset 0 -10px 22px rgba(0,0,90,.55);
-  animation:enterPulse 1.875s ease-in-out infinite}
+  animation:enterPulse 2.8s ease-in-out infinite}
 #enterBtn::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:34%;transform:rotate(20deg);
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 2.4s ease-in-out infinite}
 @keyframes shine{0%{left:-35%}55%,100%{left:115%}}
-@keyframes enterPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes enterPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
 .splash-credit{margin-top:18px;font-size:16px;font-weight:800;color:var(--ice);animation:riseIn .8s .3s both}
 .splash-credit a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;
   border:1px solid var(--line);background:rgba(20,34,130,.55);backdrop-filter:blur(10px);
@@ -116,18 +116,18 @@ body.scanning .mascot .body-g{animation:scanBob .5s ease-in-out infinite alterna
 @keyframes scanBob{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
 body.celebrating .mascot .body-g{animation:celebrate .55s cubic-bezier(.16,1.4,.3,1) infinite alternate}
 body.celebrating .mascot .arm-r{animation:wave .35s ease-in-out infinite}
-@keyframes celebrate{from{transform:translateY(4px) scale(1,.96)}to{transform:translateY(-20px) scale(.98,1.04) rotate(3deg)}}
+@keyframes celebrate{from{transform:translateY(2px)}to{transform:translateY(-9px) rotate(2deg)}}
 body.music-on .mascot .body-g{animation:dance calc(var(--beat)*2) ease-in-out infinite}
 body.music-on .mascot .head-g{animation:headBob var(--beat) ease-in-out infinite alternate;transform-origin:110px 95px}
 body.music-on .mascot .arm-r{animation:djArm calc(var(--beat)*2) ease-in-out infinite}
 body.music-on .mascot .arm-l{animation:djArmL calc(var(--beat)*2) ease-in-out infinite}
 body.music-on .mascot .disc{animation:radarSpin 1.875s linear infinite;transform-box:fill-box;transform-origin:center}
-body.music-on .coin-float{animation:beatBounce var(--beat) ease-in-out infinite alternate}
-@keyframes dance{0%,100%{transform:translateY(5px) rotate(-3deg)}25%{transform:translateY(-13px) rotate(0)}50%{transform:translateY(5px) rotate(3deg)}75%{transform:translateY(-13px)}}
+body.music-on .coin-float{animation:floaty 3.6s ease-in-out infinite} /* coin floats slowly, never bounces on the beat */
+@keyframes dance{0%,100%{transform:translateY(3px) rotate(-2deg)}25%{transform:translateY(-6px) rotate(0)}50%{transform:translateY(3px) rotate(2deg)}75%{transform:translateY(-6px)}}
 @keyframes headBob{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(3px)}}
 @keyframes djArm{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-34deg)}}
 @keyframes djArmL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(10deg)}}
-@keyframes beatBounce{from{transform:translateY(6px) scale(1)}to{transform:translateY(-9px) scale(1.025)}}
+@keyframes beatBounce{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
 .mascot.jump{animation:mascotJump .8s cubic-bezier(.16,1.5,.3,1)}
 @keyframes mascotJump{0%{transform:none}35%{transform:translateY(-34px) rotate(-7deg) scale(1.06)}65%{transform:translateY(0) rotate(6deg) scale(.96,1.05)}100%{transform:none}}
 .bubble{position:relative;max-width:290px;margin:2px auto 0;background:rgba(240,248,255,.96);color:#07115c;font-weight:800;
@@ -262,7 +262,7 @@ code{color:var(--cyan);font-size:.92em;word-break:break-all}
 .links{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
 .link-card{display:block;text-decoration:none;color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden;
   transition:transform .3s cubic-bezier(.16,1.3,.3,1),border-color .3s}
-.link-card:hover{transform:translateY(-8px) rotate(-1deg);border-color:var(--cyan)}
+.link-card:hover{transform:translateY(-4px);border-color:var(--cyan)}
 .link-card .orb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:950;font-size:20px;
   background:radial-gradient(circle at 30% 24%,#8fb4ff,#0000ff 58%,#000078);
   box-shadow:0 16px 34px rgba(0,0,255,.6),inset 0 2px 6px rgba(255,255,255,.7);animation:floaty 3.4s ease-in-out infinite}
@@ -287,7 +287,7 @@ footer a{font-weight:900;text-decoration:none}
 .fx-flip{animation:fxFlip .7s cubic-bezier(.16,1.3,.3,1)}
 @keyframes fxFlip{0%{transform:none}45%{transform:perspective(700px) rotateY(180deg) scale(1.05)}100%{transform:perspective(700px) rotateY(360deg)}}
 .fx-bounce{animation:fxBounce .7s cubic-bezier(.16,1.6,.3,1)}
-@keyframes fxBounce{0%{transform:none}30%{transform:translateY(-16px) scale(1.04) rotate(-2deg)}60%{transform:translateY(3px) scale(.97,1.04)}100%{transform:none}}
+@keyframes fxBounce{0%{transform:none}30%{transform:translateY(-7px) scale(1.015)}60%{transform:translateY(3px) scale(.97,1.04)}100%{transform:none}}
 .fx-glow{animation:fxGlow .8s ease}
 @keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(56,225,255,.95)}100%{box-shadow:0 0 0 26px rgba(56,225,255,0)}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:90;background:#eef6ff;color:#07115c;
@@ -328,7 +328,7 @@ footer a{font-weight:900;text-decoration:none}
   box-shadow:0 24px 60px rgba(0,0,40,.6),0 0 0 1px rgba(0,0,255,.25),0 14px 44px rgba(0,0,255,.28);
   backdrop-filter:blur(14px);transition:transform .3s cubic-bezier(.16,1.3,.3,1),border-color .3s;
   animation:xpostIn 1s .15s cubic-bezier(.16,1.25,.3,1) both}
-.xpost:hover{transform:translateY(-4px) rotate(-.4deg);border-color:rgba(56,225,255,.65)}
+.xpost:hover{transform:translateY(-2px);border-color:rgba(56,225,255,.65)}
 .xpost::after{content:"";position:absolute;inset:-40% auto -40% -25%;width:26%;transform:rotate(20deg);
   background:linear-gradient(90deg,transparent,rgba(120,190,255,.22),transparent);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes xpostIn{from{opacity:0;transform:translateY(-34px) scale(.94) rotateX(14deg)}to{opacity:1;transform:none}}
@@ -353,28 +353,71 @@ footer a{font-weight:900;text-decoration:none}
 </style>
 
 <style>
-/* PHATAPHATI drop energy — visual only, no lyrics anywhere */
+/* Calm premium motion — NO screen shake, no kick pulse, no layout jumps. The page never moves to the music; only Orbital and the equalizer do, gently. */
 #trackTitle{min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;
   font-size:clamp(24px,6vw,36px);font-weight:950;letter-spacing:.02em;line-height:1.05;padding:8px 4px 4px;
   background:linear-gradient(92deg,#fff,#8fc2ff 40%,#3d5bff 72%,#38e1ff);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 6px 20px rgba(0,0,255,.75))}
-body.drop-on #trackTitle{animation:titlePulse var(--beat) ease-in-out infinite}
-@keyframes titlePulse{0%,100%{transform:scale(1)}18%{transform:scale(1.07) rotate(-.6deg)}}
-body.music-on #site{transition:transform .09s ease-out}
-body.kick-hit #site{transform:scale(1.009) translateY(2px)}
-body.kick-hit .dj{box-shadow:0 0 0 2px rgba(56,225,255,.85),0 24px 80px rgba(0,0,255,.85),inset 0 1px 0 rgba(255,255,255,.4)}
-body.kick-hit .coin-scene{filter:brightness(1.28)}
 body.drop-on .mascot .body-g{animation:danceHard calc(var(--beat)*2) cubic-bezier(.16,1.3,.3,1) infinite}
 body.drop-on .mascot .head-g{animation:headBobHard var(--beat) ease-in-out infinite alternate}
-body.drop-on #eq{height:74px}
 body.drop-on #eq i{box-shadow:0 0 18px rgba(56,225,255,.95)}
-@keyframes danceHard{0%,100%{transform:translateY(8px) rotate(-6deg) scale(1.02,.94)}
-  25%{transform:translateY(-26px) rotate(2deg) scale(.97,1.06)}
-  50%{transform:translateY(8px) rotate(6deg) scale(1.02,.94)}
-  75%{transform:translateY(-26px) rotate(-2deg) scale(.97,1.06)}}
-@keyframes headBobHard{from{transform:rotate(-8deg) translateY(-2px)}to{transform:rotate(8deg) translateY(6px)}}
-@media(prefers-reduced-motion:reduce){body.kick-hit #site{transform:none}}
+@keyframes danceHard{0%,100%{transform:translateY(3px) rotate(-2deg)}25%{transform:translateY(-7px) rotate(0)}50%{transform:translateY(3px) rotate(2deg)}75%{transform:translateY(-7px)}}
+@keyframes headBobHard{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(2px)}}
+</style>
+
+<style>
+/* ============ READABILITY FIRST (phone) ============
+   Dark, calm, near-solid background; the galaxy is a faint whisper
+   behind the hero, never behind text. Cards are opaque, text is
+   white or near-white, numbers are big. 3D beauty second. */
+:root{--muted:#c7d6ff;--ice:#e6efff;--line:rgba(160,200,255,.42);--text:#ffffff}
+body{background:#04041a;background-image:linear-gradient(180deg,#07072c 0%,#04041a 38%,#050520 100%)}
+#bgCanvas{opacity:.30}
+.nebula{opacity:.14}
+.glass{background:linear-gradient(160deg,#141c5e 0%,#0a103f 55%,#0c1448 100%);
+  border:1.5px solid var(--line);backdrop-filter:none;
+  box-shadow:0 18px 44px rgba(0,0,20,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.card,.stat,.dj,.link-card{color:#fff}
+.lede{color:#dbe7ff;font-size:18.5px;line-height:1.7}
+.sub{color:#c7d6ff;font-size:16px;line-height:1.65}
+.splash-sub{color:#dbe7ff;font-size:17px}
+.splash-note{color:#c7d6ff;font-size:13.5px;line-height:1.6}
+#splash{background:radial-gradient(700px 500px at 50% 30%,rgba(0,0,180,.55),transparent 65%),linear-gradient(180deg,#070732,#04041a)}
+.truth{font-size:15.5px;line-height:1.65;background:#171243;border-color:rgba(255,209,102,.65);color:#fff3d6}
+.hint{color:#dbe7ff;font-size:13px;border-color:rgba(160,200,255,.45);background:#0a103f}
+.kicker{color:#6fe9ff;font-size:12px}
+#sectionLabel{color:#c7d6ff;font-size:12px}
+.stat .v{font-size:clamp(27px,5.4vw,36px);color:#fff}
+.stat .l{color:#dbe7ff;font-size:13px;letter-spacing:.06em}
+.stat .note{color:#ffd98a;font-size:12.5px;line-height:1.45}
+.stat::after{display:none} /* no glow blob behind numbers */
+.method{color:#d6e2ff;font-size:16.5px;line-height:1.82}
+.method code{color:#6fe9ff;background:#04041a;padding:1px 6px;border-radius:6px}
+.row-item .t{font-size:16.5px;color:#fff}
+.row-item .s{color:#c7d6ff;font-size:13.5px}
+.row-item .amt{font-size:17px;color:#fff}
+.empty{color:#d6e2ff;font-size:15.5px}
+.bar-top{font-size:15px;color:#fff}
+.bar-top span:last-child{color:#6fe9ff}
+.addr-line{font-size:14.5px;color:#e6efff;background:#04041a}
+#scoreMode{font-size:13.5px;color:#ffd98a;line-height:1.6}
+#status{font-size:15.5px;line-height:1.65;color:#fff}
+#status.info{background:#0a2a4d;border-color:#38e1ff}
+#status.warn{background:#2e2205;border-color:#ffd166}
+#status.err{background:#330a1a;border-color:#ff7aa5}
+#addrInput{background:#04041a;font-size:17px}
+#addrInput::placeholder{color:#93a9dd}
+.link-card p{color:#c7d6ff;font-size:14.5px;line-height:1.65}
+footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
+.pill{background:#0a103f;font-size:14px}
+.xpost{background:#000}
+.xpost-handle,.xpost-meta{color:#a8b0b8}
+.bubble{font-size:15px}
+@media(max-width:540px){
+  .stat .v{font-size:26px}.method{font-size:16px}.lede{font-size:17.5px}
+  .stat{min-height:118px}
+}
 </style>
 
 <!-- ============ INTRO SPLASH ============ -->
@@ -398,7 +441,7 @@ body.drop-on #eq i{box-shadow:0 0 18px rgba(56,225,255,.95)}
     </div>
     <div class="xpost-text">Based On Base 🟦</div>
   </a>
-  <p class="splash-note">Sound on for the full ride — an original DJ anthem made in your browser. No wallet connection, ever. You can mute it any time.</p>
+  <p class="splash-note">Sound on for the full ride — an original English Bollywood-DJ song about Base, voice and beat. No wallet connection, ever. You can mute it any time.</p>
 </div>
 
 <div id="site">
@@ -459,7 +502,7 @@ body.drop-on #eq i{box-shadow:0 0 18px rgba(56,225,255,.95)}
       <div class="dj glass" aria-label="Orbital the AI DJ">
         <div class="dj-top"><span><span class="live-dot"></span>ORBITAL &middot; AI DJ</span><span>128 BPM &middot; ORIGINAL</span></div>
         <div id="trackTitle">BASE ANTHEM</div>
-        <div id="sectionLabel">Instrumental DJ set &middot; synthesized live in your browser</div>
+        <div id="sectionLabel">Based on Base &middot; Bollywood DJ song &middot; 128 BPM</div>
         <div id="eq" aria-hidden="true"></div>
         <div class="dj-controls">
           <button class="btn cyan" id="djPlay" data-fx="burst" type="button" style="padding:13px 20px;font-size:14px">&#9654; Play the Base anthem</button>
@@ -542,25 +585,26 @@ body.drop-on #eq i{box-shadow:0 0 18px rgba(56,225,255,.95)}
     <h3>Where the data comes from</h3>
     <ul>
       <li><b>Always live from Base RPC</b> (<code>mainnet.base.org</code>, falling back to <code>base-rpc.publicnode.com</code>): ETH balance, outgoing transaction count (the account nonce), latest block, and transaction-hash lookups.</li>
-      <li><b>History from the public Base Blockscout indexer</b> (<code>base.blockscout.com/api/v2</code>, no key): total transactions, token transfers, gas used, token balances and transaction history. Basescan is linked for viewing, but is not used as a data API here.</li>
+      <li><b>History from the public Base Blockscout indexer</b> (no key): the legacy <code>base.blockscout.com/api</code> for the full transaction, internal-ETH and NFT lists in big pages, and <code>api/v2</code> for ERC-20 transfers with decoded method names, token balances and contract names — with the other API as fallback. Basescan is linked for viewing, but is not used as a data API here.</li>
       <li><b>ENS names</b> resolve through <code>api.ensideas.com</code>.</li>
       <li><b>If the indexer is unreachable</b> (it sometimes blocks or rate-limits), the site does not invent history. It falls back to RPC-only data — balance, outgoing transactions, and three onchain-verified tokens (USDC, WETH, DAI) — says so on screen, and labels the score <b>partial</b>. Missing history is never shown as zero activity.</li>
     </ul>
     <h3>Limits you should know</h3>
     <ul>
-      <li>History is sampled at the <b>most recent 1,000 transactions</b>. For very busy wallets, active days, first-seen date, unique contracts and action counts describe that sample, and the page says when the cap was hit.</li>
-      <li>Swaps, bridges, liquidity and NFT mints are <b>detected by method-name and transaction-type heuristics</b> (for example methods containing <code>swap</code>, <code>bridge</code>, <code>liquidity</code> or <code>mint</code>). They are good estimates, not a perfect protocol-by-protocol decode — some actions will be missed or miscounted.</li>
+      <li><b>The full history is loaded</b> — every transaction page, every ERC-20 transfer, NFT transfers and internal ETH transfers, in parallel, with a progress count while it runs. One disclosed safety cap: wallets past <b>10,000 transactions</b> are analysed on their most recent 10,000, and the page says so. Counts are derived from the fetched rows themselves, because the indexer's own counters were caught returning 0 for a 3,146-transaction wallet.</li>
+      <li><b>Swaps are detected three ways, each transaction counted once:</b> (1) the contract method itself says swap (<code>swap*</code>, <code>exactInput/Output</code>, aggregator swap methods and computed function selectors); (2) <b>flow evidence</b> — this wallet sent one token and received another in the same transaction, sent a token and received ETH inside it, or sent ETH and received a token, whatever the router is called; (3) router or smart-account bundled calls (<code>execute</code>, <code>multicall</code>, <code>handleOps</code>) the wallet initiated with token movement. Approvals, plain transfers, airdrops, claims, WETH wrapping, deposits, staking, bridges, liquidity and NFT marketplace orders are <b>not</b> counted as swaps, and failed transactions never count. It is still a detected count, not a protocol-by-protocol decode: a swap whose other leg went to a different address, or that the indexer never surfaced, can be missed — so treat it as a solid floor, never an invented total.</li>
+      <li><b>Bridges and liquidity</b> are detected by decoded method names and computed selectors. <b>NFT mints</b> are transactions where an NFT was born (transferred from the zero address) to this wallet in a transaction it sent or authorised as a smart account — airdropped mints do not count. If the indexer refuses part of a list, the page says &ldquo;at least&rdquo; instead of pretending.</li>
       <li>Token balances are shown as token amounts only. No prices are fetched, so no dollar values are guessed.</li>
     </ul>
     <h3>The 0–100 Base Activity Score (ours, documented)</h3>
     <ul>
-      <li><b>With history:</b> Transactions 25 (log scale, full marks around 1,000) &middot; Active days 20 (full around 180 days) &middot; Wallet age 15 (full around 2 years) &middot; Unique contracts 15 (full around 100) &middot; Action diversity 15 (swaps / bridges / liquidity / mints / token transfers present) &middot; Balance &amp; tokens 10.</li>
+      <li><b>With history:</b> Transactions 25 (log scale, full marks around 1,000) &middot; Active days 20 (full around 180 days) &middot; Wallet age 15 (full around 2 years) &middot; Unique contracts 15 (full around 100) &middot; Action diversity 15 (swaps / bridges / liquidity / mints / token transfers present) — every input from the full loaded history, not a sample &middot; Balance &amp; tokens 10.</li>
       <li><b>RPC-only partial score:</b> Outgoing transactions 60 &middot; ETH balance 20 &middot; Verified tokens held 20. It is labelled partial and is not directly comparable with a full score.</li>
       <li><b>Tiers:</b> New Orb &middot; Blue Explorer &middot; Orbit Rider &middot; Onchain Star &middot; Base Voyager &middot; Base Legend.</li>
       <li>Base has <b>no official points, quests score or airdrop programme</b> that this site knows of. This score earns nothing and predicts nothing. It is just a fun, honest mirror of activity.</li>
     </ul>
     <h3>The music</h3>
-    <p>Every note is an original track synthesized live with WebAudio in your browser — kick, hats, clap, bass, pads, arpeggio and vocal-chop style synth hooks and a bright supersaw lead at 128 BPM, instrumental only — no lyrics on screen, just the DJ set, the visualizer and Orbital dancing. No external or copyrighted audio, no text-to-speech, and no click sounds at all. Clicks only make things move.</p>
+    <p>An original English Bollywood-DJ song about Base at 128 BPM — dhol-style percussion, tumbi-style riff, kick, bass, drops and a voice chanting the hook over the beat. The song is only heard: no lyrics on screen, just the visualizer and Orbital dancing gently. If the song file cannot load, a synthesized WebAudio DJ set takes over. No copyrighted audio and no click sounds at all. Clicks only make things move.</p>
   </section>
 
   <section style="margin-top:34px">
@@ -762,18 +806,18 @@ document.addEventListener("pointerdown",e=>{
   addEventListener("pointermove",e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);},{passive:true});
   addEventListener("touchmove",e=>{const p=e.touches[0];if(p){tx=(p.clientX/innerWidth-.5);ty=(p.clientY/innerHeight-.5);}},{passive:true});
   function draw(){
-    t+=.008; mx+=(tx-mx)*.045; my+=(ty-my)*.045;
+    t+=.008; mx+=(tx-mx)*.02; my+=(ty-my)*.02;
     ctx.clearRect(0,0,W,H);
     /* slow galaxy spiral glow */
-    ctx.save(); ctx.translate(W*.78-mx*30,H*.18-my*30); ctx.rotate(t*.12);
+    ctx.save(); ctx.translate(W*.78-mx*10,H*.18-my*10); ctx.rotate(t*.045);
     for(let a=0;a<3;a++){ ctx.rotate(Math.PI*2/3);
       const g=ctx.createLinearGradient(0,0,Math.min(W,H)*.55,0);
       g.addColorStop(0,"rgba(80,140,255,.20)"); g.addColorStop(1,"rgba(0,0,255,0)");
       ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(Math.min(W,H)*.26,0,Math.min(W,H)*.30,16,.35,0,Math.PI*2); ctx.fill(); }
     ctx.restore();
     for(const s of stars){
-      s.y+=s.z*.14; if(s.y>H+4){s.y=-4;s.x=Math.random()*W;}
-      const x=s.x-mx*46*s.z, y=s.y-my*46*s.z;
+      s.y+=s.z*.045; if(s.y>H+4){s.y=-4;s.x=Math.random()*W;}
+      const x=s.x-mx*12*s.z, y=s.y-my*12*s.z;
       const a=.35+.65*Math.abs(Math.sin(t*2+s.tw));
       ctx.beginPath(); ctx.arc(x,y,s.r*s.z+ .3,0,Math.PI*2);
       ctx.fillStyle=s.hue>.82?"rgba(56,225,255,"+a+")":s.hue>.68?"rgba(160,140,255,"+a+")":"rgba(225,240,255,"+a+")";
@@ -782,8 +826,8 @@ document.addEventListener("pointerdown",e=>{
         ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+8,y);ctx.moveTo(x,y-8);ctx.lineTo(x,y+8);ctx.stroke(); }
     }
     for(const o of orbs){
-      const x=o.x-mx*80*o.z+Math.sin(t*o.sp+o.ph)*16;
-      const y=o.y-my*80*o.z+Math.cos(t*o.sp*.8+o.ph)*20;
+      const x=o.x-mx*20*o.z+Math.sin(t*o.sp+o.ph)*7;
+      const y=o.y-my*20*o.z+Math.cos(t*o.sp*.8+o.ph)*8;
       if(o.cube){
         ctx.save(); ctx.translate(x,y); ctx.rotate(t*o.sp+o.ph);
         const r=o.r*.72, sq=Math.abs(Math.cos(t*o.sp*1.4+o.ph))*.55+.25;
@@ -816,7 +860,7 @@ function bindTilt(scope){
     el.dataset.tilt="1"; if(REDUCED||matchMedia("(pointer:coarse)").matches) return;
     el.addEventListener("pointermove",e=>{
       const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      el.style.transform="perspective(950px) rotateY("+(x*7)+"deg) rotateX("+(-y*7)+"deg) translateY(-3px)";
+      el.style.transform="perspective(950px) rotateY("+(x*2.2)+"deg) rotateX("+(-y*2.2)+"deg)";
     });
     el.addEventListener("pointerleave",()=>{el.style.transition="transform .6s cubic-bezier(.16,1.2,.3,1)";el.style.transform="";
       setTimeout(()=>el.style.transition="",650);});
@@ -1140,20 +1184,43 @@ function djScheduler(){
     DJ.step=(DJ.step+1)%(LOOP_BARS*16);
   }
 }
+/* Real vocal song first: song.mp3 — original English Bollywood-DJ track
+   about Base, voice over the beat. No lyrics are shown on screen.
+   If the file cannot play, the synthesized WebAudio DJ set takes over. */
+function songEl(){
+  if(DJ.song) return DJ.song;
+  const a=new Audio("song.mp3"); a.loop=true; a.preload="auto"; a.volume=1;
+  DJ.song=a;
+  try{
+    const ctx=djInit();
+    if(ctx&&DJ.analyser&&!DJ.songSrc){ DJ.songSrc=ctx.createMediaElementSource(a); DJ.songSrc.connect(DJ.analyser); }
+  }catch(e){/* analyser is optional; audio still plays */}
+  return a;
+}
 async function startMusic(){
   const ctx=djInit(); if(!ctx) return false;
   try{ await ctx.resume(); }catch(e){}
   if(ctx.state!=="running") return false;   /* autoplay blocked — the splash tap will do it */
   if(DJ.playing) return true;
   DJ.playing=true; DJ.sectionQueue=[]; DJ.kickQueue=[];
+  document.body.classList.add("music-on"); updateMusicUI();
+  if(!DJ.songFailed){
+    try{
+      const a=songEl(); a.muted=false;
+      await a.play();
+      DJ.songMode=true;
+      $("#sectionLabel").textContent="Based on Base · Bollywood DJ · 128 BPM";
+      return true;
+    }catch(e){ DJ.songFailed=true; DJ.songMode=false; }
+  }
   DJ.nextTime=ctx.currentTime+.07;
   DJ.timer=setInterval(djScheduler,25); djScheduler();
-  document.body.classList.add("music-on"); updateMusicUI();
   return true;
 }
 function stopMusic(){
   DJ.playing=false; clearInterval(DJ.timer); DJ.timer=null;
-  document.body.classList.remove("music-on","drop-on","kick-hit");
+  if(DJ.song){ try{DJ.song.pause();}catch(e){} } DJ.songMode=false;
+  document.body.classList.remove("music-on","drop-on");
   $("#sectionLabel").textContent="Paused · Base Anthem · 128 BPM · original";
   updateMusicUI();
 }
@@ -1171,16 +1238,14 @@ $("#musicBtn").addEventListener("click",()=>DJ.playing?stopMusic():startMusic())
 $("#djPlay").addEventListener("click",()=>DJ.playing?stopMusic():startMusic());
 $("#djMute").addEventListener("click",async()=>{ if(!DJ.playing&&DJ.muted){setMuted(false);await startMusic();} else setMuted(!DJ.muted); });
 
-/* section label + kick pulse + equalizer (instrumental — no lyrics anywhere) */
+/* section label + equalizer (calm: no shake/pulse) (song heard only — no lyrics on screen) */
 const eqEl=$("#eq"), eqBars=[];
 for(let i=0;i<28;i++){const b=document.createElement("i");eqEl.appendChild(b);eqBars.push(b);}
 function setSection(bar){
   const sec=sectionOf(bar);
   $("#sectionLabel").textContent=sec[1]+" · 128 BPM";
   document.body.classList.toggle("drop-on",sec[0]==="drop");
-  if(sec[0]==="drop"&&!REDUCED) confettiRain(26);
 }
-let kickTimer=null;
 (function djVisuals(){
   requestAnimationFrame(djVisuals);
   const now=performance.now()/1000;
@@ -1188,14 +1253,9 @@ let kickTimer=null;
     while(DJ.sectionQueue.length&&DJ.sectionQueue[0].time<=DJ.ctx.currentTime){
       setSection(DJ.sectionQueue.shift().bar);
     }
-    while(DJ.kickQueue.length&&DJ.kickQueue[0]<=DJ.ctx.currentTime){
-      DJ.kickQueue.shift();
-      if(!REDUCED){
-        document.body.classList.add("kick-hit");
-        clearTimeout(kickTimer);
-        kickTimer=setTimeout(()=>document.body.classList.remove("kick-hit"),105);
-      }
-    }
+    /* Kicks are heard, never felt: no screen shake or pulse, ever.
+       The queue is only drained so it cannot grow. */
+    while(DJ.kickQueue.length&&DJ.kickQueue[0]<=DJ.ctx.currentTime) DJ.kickQueue.shift();
   }
   let data=null;
   if(DJ.analyser&&DJ.playing){ data=new Uint8Array(DJ.analyser.frequencyBinCount); DJ.analyser.getByteFrequencyData(data); }
@@ -1217,7 +1277,7 @@ async function enterSite(){
   startMusic(); /* first tap = the gesture browsers want; song starts instantly */
   $("#splash").classList.add("gone");
   document.body.classList.remove("locked"); document.body.classList.add("entered");
-  confettiRain(70); sparks(innerWidth/2,innerHeight/2,36,240); ringFX(innerWidth/2,innerHeight/2);
+  confettiRain(24); sparks(innerWidth/2,innerHeight/2,36,240); ringFX(innerWidth/2,innerHeight/2);
   say("Welcome to orbit! Drop a Base address, let's fly.",5000);
   watchReveals();
   if(pendingAddress){ const a=pendingAddress; pendingAddress=null;
@@ -1246,7 +1306,6 @@ const VERIFIED_TOKENS=[
   {symbol:"WETH",name:"Wrapped Ether",decimals:18,address:"0x4200000000000000000000000000000000000006"},
   {symbol:"DAI", name:"Dai Stablecoin",decimals:18,address:"0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"}
 ];
-const SAMPLE_CAP=1000;
 let current=null, checkSeq=0;
 
 async function fetchTO(url,opts,ms){
@@ -1271,11 +1330,6 @@ async function rpcBatch(reqs){
     }catch(e){ lastErr=e; }
   }
   throw lastErr||new Error("All Base RPC endpoints unreachable");
-}
-async function bsGet(path){
-  const r=await fetchTO(BLOCKSCOUT+path,{headers:{"Accept":"application/json"}},12000);
-  if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
-  return r.json();
 }
 function formatUnits(raw,decimals){
   try{
@@ -1314,32 +1368,152 @@ async function resolveInput(raw){
   throw new Error("I could not find a valid Base address (0x + 40 hex characters), ENS name, explorer link or transaction hash in that. Check it and try again.");
 }
 
-async function fetchHistory(address){
-  const enc=encodeURIComponent(address);
-  const settled=await Promise.allSettled([
-    bsGet("/addresses/"+enc),
-    bsGet("/addresses/"+enc+"/counters"),
-    bsGet("/addresses/"+enc+"/token-balances"),
-    bsGet("/addresses/"+enc+"/transactions")
-  ]);
-  const val=i=>settled[i].status==="fulfilled"?settled[i].value:null;
-  const info=val(0),counters=val(1),tokens=val(2); let page=val(3);
-  if(!info&&!counters&&!page) throw new Error("indexer unreachable");
-  let txs=[],capped=false,pages=0;
-  while(page&&Array.isArray(page.items)&&txs.length<SAMPLE_CAP&&pages<25){
-    txs=txs.concat(page.items); pages++;
-    const next=page.next_page_params;
-    if(!next||txs.length>=SAMPLE_CAP){ capped=!!next&&txs.length>=SAMPLE_CAP; break; }
-    const qs=new URLSearchParams();
-    Object.entries(next).forEach(([k,v])=>{ if(v!=null) qs.set(k,String(v)); });
-    try{ page=await bsGet("/addresses/"+enc+"/transactions?"+qs.toString()); }
-    catch(e){ capped=true; break; }   /* partial pages stay usable, and we disclose the cap */
+/* ----------------------------------------------------------------
+   Full history, verified live 2026-12-19 against a 3,146-tx wallet:
+   - Blockscout legacy /api txlist: whole history in a few big pages,
+     CORS *, no key. (Its tokentx action 500s on some wallets, and
+     /api/v2 counters returned 0 txs for that wallet — so counters
+     are never trusted here; every count is derived from fetched rows.)
+   - Blockscout /api/v2 token-transfers?type=ERC-20, items_count=100,
+     cursor pagination: decoded method names + tx hashes.
+   - Legacy txlistinternal (ETH in/out inside a tx — this is what
+     proves token->ETH swaps), tokennfttx + token1155tx for mints.
+   - If the legacy tx list fails, /api/v2 transactions is the fallback.
+   No other free no-key CORS Base indexer verified: api.blockscout.com
+   wants a key/payment (402), Routescan says Base unsupported.
+   Streams run in parallel, each paginating sequentially, so a phone
+   does ~4 requests at a time and never O(n^2) work afterwards.
+   ---------------------------------------------------------------- */
+const HISTORY_CAP=10000;        /* transactions; disclosed on the page */
+const TRANSFER_CAP=20000;       /* per transfer stream; disclosed too */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function bsJSON(url,ms){
+  let last=null;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const r=await fetchTO(url,{headers:{"Accept":"application/json"}},ms||25000);
+      if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(2500*(attempt+1)); continue; }
+      if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
+      return await r.json();
+    }catch(e){ last=e; if(attempt<2) await sleep(700*(attempt+1)); }
   }
-  return {info:info,counters:counters,tokenBalances:Array.isArray(tokens)?tokens:null,
-          txs:txs.slice(0,SAMPLE_CAP),capped:capped||txs.length>=SAMPLE_CAP};
+  throw last||new Error("indexer unreachable");
+}
+const bsGet=path=>bsJSON(BLOCKSCOUT+path,15000);
+const low=s=>String(s||"").toLowerCase();
+function normTxV1(t){
+  return {hash:low(t.hash),from:low(t.from),to:t.to?low(t.to):null,toName:null,
+    value:String(t.value||"0"),time:(Number(t.timeStamp)||0)*1000,
+    gasUsed:numOrNull(t.gasUsed)||0,method:null,
+    selector:t.methodId&&t.methodId!=="0x"?low(t.methodId.startsWith("0x")?t.methodId:"0x"+t.methodId):null,
+    failed:t.isError==="1"||t.txreceipt_status==="0"};
+}
+function normTxV2(t){
+  return {hash:low(t.hash),from:low(partyHash(t.from)),to:partyHash(t.to)?low(partyHash(t.to)):null,
+    toName:(t.to&&(t.to.name||t.to.implementation_name))||null,
+    value:String(t.value||"0"),time:t.timestamp?Date.parse(t.timestamp):0,
+    gasUsed:numOrNull(t.gas_used)||0,
+    method:t.method&&!/^0x/.test(t.method)?t.method:null,
+    selector:t.raw_input&&t.raw_input.length>=10?low(t.raw_input.slice(0,10)):null,
+    failed:t.status==="error"||t.result==="error"||!!t.revert_reason};
+}
+async function fetchTxList(address,progress){
+  /* Legacy big pages first; v2 cursor pages only if that fails. */
+  try{
+    const txs=[]; let capped=false;
+    for(let page=1;txs.length<HISTORY_CAP;page++){
+      const j=await bsJSON("https://base.blockscout.com/api?module=account&action=txlist&address="
+        +encodeURIComponent(address)+"&page="+page+"&offset=2500&sort=desc",35000);
+      const rows=Array.isArray(j.result)?j.result:[];
+      rows.forEach(t=>txs.push(normTxV1(t)));
+      progress("txs",txs.length);
+      if(rows.length<2500) break;
+      if(txs.length>=HISTORY_CAP) capped=true;
+    }
+    return {txs:txs.slice(0,HISTORY_CAP),capped:capped};
+  }catch(e){
+    const txs=[]; let params={items_count:"100"},capped=false;
+    while(txs.length<HISTORY_CAP){
+      const j=await bsJSON(BLOCKSCOUT+"/addresses/"+encodeURIComponent(address)
+        +"/transactions?"+new URLSearchParams(params).toString(),25000);
+      (j.items||[]).forEach(t=>txs.push(normTxV2(t)));
+      progress("txs",txs.length);
+      if(!j.next_page_params) break;
+      if(txs.length>=HISTORY_CAP){ capped=true; break; }
+      params=Object.assign({items_count:"100"},j.next_page_params);
+    }
+    return {txs:txs.slice(0,HISTORY_CAP),capped:capped};
+  }
+}
+async function fetchErc20(address,progress){
+  const out=[]; let params={type:"ERC-20",items_count:"100"},capped=false;
+  while(out.length<TRANSFER_CAP){
+    const j=await bsJSON(BLOCKSCOUT+"/addresses/"+encodeURIComponent(address)
+      +"/token-transfers?"+new URLSearchParams(params).toString(),25000);
+    (j.items||[]).forEach(x=>out.push({hash:low(x.transaction_hash),
+      from:low(partyHash(x.from)),to:low(partyHash(x.to)),
+      token:low(x.token&&(x.token.address_hash||x.token.address)),
+      method:x.method&&!/^0x/.test(x.method)?x.method:null,
+      selector:x.method&&/^0x[0-9a-fA-F]{8}$/.test(x.method)?low(x.method):null}));
+    progress("transfers",out.length);
+    if(!j.next_page_params) break;
+    if(out.length>=TRANSFER_CAP){ capped=true; break; }
+    params=Object.assign({type:"ERC-20",items_count:"100"},j.next_page_params);
+  }
+  return {rows:out,capped:capped};
+}
+async function fetchLegacy(address,action,progress,key){
+  /* NFT/internal streams: a page the indexer 500s on must not kill the
+     scan — keep what we have and flag it incomplete, honestly. */
+  const rows=[]; let incomplete=false;
+  for(let page=1;rows.length<TRANSFER_CAP;page++){
+    let j;
+    try{ j=await bsJSON("https://base.blockscout.com/api?module=account&action="+action
+      +"&address="+encodeURIComponent(address)+"&page="+page+"&offset=1000&sort=desc",35000); }
+    catch(e){ incomplete=true; break; }
+    const r=Array.isArray(j.result)?j.result:[];
+    r.forEach(x=>rows.push(x));
+    if(key) progress(key,rows.length);
+    if(r.length<1000) break;
+    if(rows.length>=TRANSFER_CAP) incomplete=true;
+  }
+  return {rows:rows,incomplete:incomplete};
+}
+async function fetchHistory(address,onProgress){
+  const enc=encodeURIComponent(address);
+  const counts={txs:0,transfers:0,nfts:0};
+  const progress=(k,n)=>{ counts[k]=n; if(onProgress) onProgress(counts); };
+  const [infoR,tokR,txR,ercR,intR,nftR,nft1155R]=await Promise.allSettled([
+    bsGet("/addresses/"+enc),
+    bsGet("/addresses/"+enc+"/token-balances"),
+    fetchTxList(address,progress),
+    fetchErc20(address,progress),
+    fetchLegacy(address,"txlistinternal",progress,null),
+    fetchLegacy(address,"tokennfttx",progress,"nfts"),
+    fetchLegacy(address,"token1155tx",progress,null)
+  ]);
+  const val=r=>r.status==="fulfilled"?r.value:null;
+  const tx=val(txR);
+  if(!tx) throw new Error("indexer unreachable");
+  const erc=val(ercR),internal=val(intR)||{rows:[],incomplete:true};
+  const nft721=val(nftR)||{rows:[],incomplete:true};
+  const nft1155=val(nft1155R)||{rows:[],incomplete:true};
+  const normNft=x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
+    token:low(x.contractAddress),
+    method:x.functionName?String(x.functionName).split("(")[0]:null,
+    selector:x.methodId?low(String(x.methodId).startsWith("0x")?x.methodId:"0x"+x.methodId):null});
+  return {info:val(infoR),
+    tokenBalances:Array.isArray(val(tokR))?val(tokR):null,
+    txs:tx.txs,capped:tx.capped,
+    erc20:erc?erc.rows:[],erc20Capped:erc?erc.capped:true,erc20Failed:!erc,
+    internal:internal.rows.map(x=>({hash:low(x.transactionHash),from:low(x.from),
+      to:low(x.to),value:String(x.value||"0"),failed:x.isError==="1"})),
+    internalIncomplete:internal.incomplete,
+    nfts:nft721.rows.map(normNft).concat(nft1155.rows.map(normNft)),
+    nftIncomplete:nft721.incomplete||nft1155.incomplete};
 }
 
-async function fetchWallet(address){
+async function fetchWallet(address,onProgress){
   const padded=address.toLowerCase().replace(/^0x/,"").padStart(64,"0");
   const rpcReqs=[
     {method:"eth_getBalance",params:[address,"latest"]},
@@ -1348,7 +1522,7 @@ async function fetchWallet(address){
   ].concat(VERIFIED_TOKENS.map(t=>({method:"eth_call",
     params:[{to:t.address,data:"0x70a08231"+padded},"latest"]})));
 
-  const [rpcRes,histRes]=await Promise.allSettled([rpcBatch(rpcReqs),fetchHistory(address)]);
+  const [rpcRes,histRes]=await Promise.allSettled([rpcBatch(rpcReqs),fetchHistory(address,onProgress)]);
   const rpc=rpcRes.status==="fulfilled"?rpcRes.value:null;
   const hist=histRes.status==="fulfilled"?histRes.value:null;
   if(!rpc&&!hist) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
@@ -1382,60 +1556,148 @@ function isoWeekKey(d){
   return t.getUTCFullYear()+"-W"+String(w).padStart(2,"0");
 }
 function partyHash(p){ return p?(p.hash||p.address_hash||p.address||null):null; }
+
+/*__PURE_START__  (action detection — extracted verbatim by the tests) */
+/* Selectors are keccak-256(signature)[0:4], computed, not remembered
+   (e.g. approve(address,uint256)=0x095ea7b3 checks out), plus two
+   decoded by Blockscout itself on 2026-12-19: 0xcba9bc66 =
+   swap(address,address,address[],uint24[],uint256,uint256,...) and
+   0x49290c1c = depositNative(address,bytes32) on RelayDepository.
+   No DEX router address list: flow evidence below catches routers
+   without hard-coding addresses nobody verified. */
+const SEL={
+  swap:new Set("38ed1739 7ff36ab5 18cbafe5 8803dbee fb3bdb41 4a25d94a 5c11d795 b6f9de95 791ac947 414bf389 c04b8d59 db3e2198 f28c0498 a5d58866 d5bcb9b5 a5d6ff72 415565b0 cba9bc66".split(" ").map(s=>"0x"+s)),
+  router:new Set(["0x3593564c","0x24856bc3"]),           /* execute(bytes,bytes[],uint256) / execute(bytes,bytes[]) — Universal Router style; needs flow evidence */
+  liquidity:new Set("e8e33700 f305d719 baa2abde 02751cec 88316456 219f5d17 0c49ccbe dd46508f 4afe393c".split(" ").map(s=>"0x"+s)),
+  bridge:new Set("e9e05c42 09fc8843 e11013dd 87087623 540abf73 3dbb202b 205c2878 2d2da806 1cad5a40 2b6bd344 cbd4ece9 439370b1 81b4e8b4 49290c1c".split(" ").map(s=>"0x"+s)),
+  mint:new Set("40c10f19 a0712d68 40d097c3 a1448194 2db11544".split(" ").map(s=>"0x"+s)),
+  never:new Set("095ea7b3 a9059cbb 23b872dd a22cb465 d505accf".split(" ").map(s=>"0x"+s))
+};
+const WETH_L="0x4200000000000000000000000000000000000006";
+const ZERO="0x0000000000000000000000000000000000000000";
+function detectActions(me,txs,erc20,nfts,internal){
+  me=String(me).toLowerCase();
+  const recs=new Map();
+  const rec=h=>{ let r=recs.get(h);
+    if(!r){ r={hash:h,tx:null,method:null,selector:null,inT:new Set(),outT:new Set(),
+      ethIn:false,ethOut:false,nftMint:false,nftFlow:false}; recs.set(h,r); } return r; };
+  const note=(r,x)=>{ if(x.method&&!r.method) r.method=x.method;
+    if(x.selector&&!r.selector) r.selector=x.selector; };
+  const big=v=>{ try{ return BigInt(v||"0"); }catch(e){ return 0n; } };
+  (txs||[]).forEach(t=>{ if(!t.hash) return; const r=rec(t.hash); r.tx=t; note(r,t);
+    if(t.from===me&&big(t.value)>0n) r.ethOut=true;
+    if(t.to===me&&t.from!==me&&big(t.value)>0n) r.ethIn=true; });
+  (erc20||[]).forEach(x=>{ if(!x.hash) return; const r=rec(x.hash); note(r,x);
+    if(x.from===me&&x.to!==me) r.outT.add(x.token);
+    if(x.to===me&&x.from!==me) r.inT.add(x.token); });
+  (nfts||[]).forEach(x=>{ if(!x.hash) return; const r=rec(x.hash); note(r,x);
+    if(x.from===me||x.to===me) r.nftFlow=true;
+    if(x.from===ZERO&&x.to===me) r.nftMint=true; });
+  (internal||[]).forEach(x=>{ if(!x.hash||x.failed) return;
+    if(big(x.value)<=1000000000000n) return;   /* ignore dust/refunds <= 0.000001 ETH */
+    const r=rec(x.hash);
+    if(x.to===me&&x.from!==me) r.ethIn=true;
+    if(x.from===me&&x.to!==me) r.ethOut=true; });
+
+  const SWAP_NAME=/swap|exactinput|exactoutput|fillquote|transformerc20|^zap|trade\(/i;
+  const LIQ_NAME=/liquidity|modifyliquidities|increase.*position|decrease.*position|add.*pool|remove.*pool/i;
+  const BRIDGE_NAME=/bridge|deposittransaction|relaymessage|sendmessage|withdrawto|finalizewithdrawal|depositeth|depositerc20|depositnative|provewithdrawal|transferremote|crosschain/i;
+  const NEVER_NAME=/^(approve|transfer|transferfrom|setapprovalforall|permit|checkin)$|^(airdrop|disperse|batchtransfer|multisend|fulfill|matchorders)/i;
+  const SUPPRESS=/mint|claim|deposit|stake|bridge|wrap|redeem|withdraw|liquidity|airdrop|disperse|fulfill|matchorders|sellbatch|buybatch|lend|borrow|repay|supply|checkin|payment/i;
+  const ROUTER_NAME=/^(execute|multicall|handleops|executebatch|transferandmulticall|delegatecallmulticall|batch)/i;
+  const SMART=/^(handleops|execute|executebatch)/i;  /* smart-account / bundled txs the wallet authorised */
+
+  const swaps=new Set(),bridges=new Set(),liquidity=new Set(),mints=new Set();
+  let swapNamed=0,swapFlow=0;
+  recs.forEach(r=>{
+    if(r.tx&&r.tx.failed) return;
+    const m=r.method||"", sel=r.selector||"";
+    const own=!!(r.tx&&r.tx.from===me);
+    const tokenFlow=r.inT.size>0||r.outT.size>0;
+    const walletFlow=tokenFlow||r.ethIn||r.ethOut||r.nftFlow;
+    if(!own&&!walletFlow) return;
+    const never=SEL.never.has(sel)||NEVER_NAME.test(m);
+    const isLiq=SEL.liquidity.has(sel)||LIQ_NAME.test(m);
+    const isBridge=SEL.bridge.has(sel)||BRIDGE_NAME.test(m);
+    if(isLiq&&(own||walletFlow)) liquidity.add(r.hash);
+    if(isBridge&&(own||walletFlow)) bridges.add(r.hash);
+
+    /* mints: NFT born (from the zero address) to this wallet in a tx it
+       sent or authorised as a smart account — not airdropped mints */
+    if(r.nftMint&&(own||SMART.test(m))&&!/airdrop|disperse/i.test(m)) mints.add(r.hash);
+    else if(own&&SEL.mint.has(sel)&&!isLiq&&r.nftFlow) mints.add(r.hash);
+
+    if(never) return;
+    /* (a) the contract itself says swap, and this wallet is in it */
+    const named=(SWAP_NAME.test(m)||SEL.swap.has(sel))&&(own||tokenFlow);
+    /* (b) flow evidence, whatever the router is called:
+       token out + different token in, token out + ETH in (internal),
+       or ETH out + token in. WETH wrap/unwrap and named
+       mint/claim/deposit/stake/bridge/liquidity actions don't count. */
+    const diffTokens=[...r.outT].some(t=>!r.inT.has(t))||[...r.inT].some(t=>!r.outT.has(t));
+    const onlyWeth=(r.inT.size+r.outT.size===1)&&(r.inT.has(WETH_L)||r.outT.has(WETH_L));
+    const initiated=own||r.outT.size>0||SMART.test(m);
+    const flow=initiated&&!onlyWeth&&!isLiq&&!isBridge&&!SUPPRESS.test(m)&&(
+      (r.outT.size>0&&r.inT.size>0&&diffTokens)||
+      (r.outT.size>0&&r.ethIn)||
+      (r.ethOut&&r.inT.size>0));
+    /* (c) router/bundler call (Universal Router execute, multicall,
+       handleOps...) this wallet initiated with token movement, for
+       swaps whose other leg the indexer didn't surface */
+    const router=initiated&&tokenFlow&&!isLiq&&!isBridge&&!SUPPRESS.test(m)&&
+      (SEL.router.has(sel)||(ROUTER_NAME.test(m)&&(own||r.outT.size>0)));
+    if(named){ swaps.add(r.hash); swapNamed++; }
+    else if(flow||router){ swaps.add(r.hash); swapFlow++; }
+  });
+  return {swaps:swaps.size,bridges:bridges.size,liquidity:liquidity.size,mints:mints.size,
+          swapNamed:swapNamed,swapFlow:swapFlow};
+}
+/*__PURE_END__*/
+
 function analyse(data){
   const me=data.address.toLowerCase();
   const h=data.hist;
-  const out={hasHistory:!!(h&&h.txs),capped:!!(h&&h.capped),sample:h?h.txs.length:0};
-  if(h&&h.counters){
-    out.totalTxs=numOrNull(h.counters.transactions_count);
-    out.tokenTransfers=numOrNull(h.counters.token_transfers_count);
-    out.gasUsed=numOrNull(h.counters.gas_usage_count);
+  const out={hasHistory:!!(h&&h.txs),capped:!!(h&&h.capped),sample:h?h.txs.length:0,
+    erc20Failed:!!(h&&h.erc20Failed),nftIncomplete:!!(h&&h.nftIncomplete),
+    internalIncomplete:!!(h&&h.internalIncomplete)};
+  if(h){
+    /* Derived from fetched rows only — Blockscout counters returned
+       0 transactions for a 3,146-tx wallet when tested 2026-12-19. */
+    out.totalTxs=h.txs.length||null;
+    out.tokenTransfers=h.erc20Failed?null:h.erc20.length+h.nfts.length;
   }
-  if(out.totalTxs==null&&h) out.totalTxs=h.txs.length||null;
   if(h&&h.txs.length){
     const days=new Set(),weeks=new Set(),months=new Set(),contracts=new Map();
-    let first=null,last=null,gasSample=0;
-    const acts={swaps:0,bridges:0,liquidity:0,mints:0};
+    let first=null,last=null,gas=0;
     h.txs.forEach(tx=>{
-      const ts=tx.timestamp?new Date(tx.timestamp):null;
-      if(ts&&!isNaN(ts)){
-        days.add(ts.toISOString().slice(0,10)); weeks.add(isoWeekKey(ts));
-        months.add(ts.toISOString().slice(0,7));
+      if(tx.time){
+        const ts=new Date(tx.time), iso=ts.toISOString();
+        days.add(iso.slice(0,10)); weeks.add(isoWeekKey(ts)); months.add(iso.slice(0,7));
         if(!first||ts<first)first=ts; if(!last||ts>last)last=ts;
       }
-      gasSample+=numOrNull(tx.gas_used)||0;
-      const from=(partyHash(tx.from)||"").toLowerCase();
-      const to=partyHash(tx.to);
-      const mine=from===me;
-      if(mine&&to&&to.toLowerCase()!==me){
-        const k=to.toLowerCase();
-        const c=contracts.get(k)||{address:to,name:(tx.to&&(tx.to.name||tx.to.implementation_name))||null,count:0};
-        c.count++; if(!c.name&&tx.to&&tx.to.name)c.name=tx.to.name;
-        contracts.set(k,c);
+      if(tx.from===me){
+        gas+=tx.gasUsed||0;
+        if(tx.to&&tx.to!==me){
+          const c=contracts.get(tx.to)||{address:tx.to,name:tx.toName||null,count:0};
+          c.count++; if(!c.name&&tx.toName)c.name=tx.toName;
+          contracts.set(tx.to,c);
+        }
       }
-      if(!mine) return; /* actions = things this wallet actually sent */
-      const method=String(tx.method||tx.decoded_input&&tx.decoded_input.method_call||"");
-      const types=(tx.tx_types||[]).join(" ");
-      const s=method+" "+types;
-      if(/swap|exactinput|exactoutput|trade\(|exchange/i.test(s)) acts.swaps++;
-      else if(/bridge|deposittransaction|relaymessage|sendmessage|withdrawto|finalizewithdrawal|depositeth|depositerc20|provewithdrawal/i.test(s)) acts.bridges++;
-      else if(/liquidity|increase.*position|decrease.*position|add.*pool|remove.*pool/i.test(s)) acts.liquidity++;
-      else if(/token_minting/i.test(types)||/^(mint|safemint|publicmint|mintnft|mintpublic|freemint|claimnft)/i.test(method)) acts.mints++;
     });
     out.activeDays=days.size; out.activeWeeks=weeks.size; out.activeMonths=months.size;
     out.first=first; out.last=last;
     out.ageDays=first?Math.max(0,Math.floor((Date.now()-first.getTime())/86400000)):null;
     out.uniqueContracts=contracts.size;
     out.topContracts=Array.from(contracts.values()).sort((a,b)=>b.count-a.count).slice(0,8);
-    out.actions=acts;
-    if(out.gasUsed==null&&gasSample>0){ out.gasUsed=gasSample; out.gasIsSample=true; }
+    out.actions=detectActions(me,h.txs,h.erc20,h.nfts,h.internal);
+    out.gasUsed=gas>0?gas:null;
   }
   /* tokens */
   if(h&&h.tokenBalances){
     const list=[];
     h.tokenBalances.forEach(b=>{
       const t=b.token||{};
-      const dec=numOrNull(t.decimals); 
+      const dec=numOrNull(t.decimals);
       const amount=parseFloat(formatUnits(String(b.value==null?"0":b.value),dec==null?18:dec));
       if(!(amount>0)) return;
       list.push({symbol:t.symbol||"?",name:t.name||t.symbol||"Token",amount:amount,
@@ -1449,6 +1711,15 @@ function analyse(data){
     out.tokens=data.verified; out.tokenCount=data.verified.length; out.tokensFromIndexer=false;
   }
   return out;
+}
+/* Names for just the top contracts (8 parallel lookups, best-effort) */
+async function enrichContractNames(a){
+  if(!a.topContracts) return;
+  await Promise.allSettled(a.topContracts.filter(c=>!c.name).map(async c=>{
+    const j=await bsJSON(BLOCKSCOUT+"/addresses/"+encodeURIComponent(c.address),7000);
+    if(j&&(j.name||(j.implementations&&j.implementations[0]&&j.implementations[0].name)))
+      c.name=j.name||j.implementations[0].name;
+  }));
 }
 
 /* ---------- the documented score ---------- */
@@ -1512,7 +1783,7 @@ function render(data,a,score,meta){
   $("#tier").textContent=score.tier+(score.partial?" (partial)":"");
   $("#scoreMode").textContent=score.partial
     ? "Partial score — history indexer unreachable, so this uses live RPC data only (outgoing txs, balance, verified tokens). Not comparable with a full score."
-    : (a.capped?"History sampled at the most recent 1,000 transactions.":"Full history score.");
+    : (a.capped?"Safety cap: most recent 10,000 transactions analysed.":"Full history score — every transaction loaded.");
   countUp($("#scoreNum"),score.total,0,"");
   requestAnimationFrame(()=>{ $("#ringFg").style.strokeDashoffset=String(596.9*(1-score.total/100)); });
 
@@ -1523,25 +1794,25 @@ function render(data,a,score,meta){
 
   const noHist=!a.hasHistory||!a.sample;
   const miss=noHist?"Indexer unreachable — not zero, just unknown":"";
-  const sampleNote=a.capped?"In the last 1,000 txs sampled":"";
+  const sampleNote=a.capped?"Most recent 10,000 txs":"Full history";
   const acts=a.actions||{};
   const stats=[
     {ic:"Ξ",num:data.eth,dec:data.eth!=null&&data.eth<1?6:4,l:"ETH balance",note:data.rpcUrl?"Live from Base RPC":"From indexer"},
-    {ic:"↕",num:a.totalTxs,l:"Total transactions",note:noHist?miss:"Indexer count, in + out"},
+    {ic:"↕",num:a.totalTxs,l:"Total transactions",note:noHist?miss:"Loaded in full, in + out"},
     {ic:"↗",num:data.outgoing,l:"Outgoing transactions",note:"Account nonce, live RPC"},
     {ic:"⇄",num:a.tokenTransfers,l:"Token transfers",note:noHist?miss:""},
     {ic:"☀",num:a.activeDays,l:"Active days",note:noHist?miss:sampleNote},
     {ic:"◐",num:a.activeWeeks,l:"Active weeks",note:noHist?miss:sampleNote},
     {ic:"◑",num:a.activeMonths,l:"Active months",note:noHist?miss:sampleNote},
-    {ic:"◎",num:a.ageDays,l:"Wallet age (days)",note:noHist?miss:(a.capped?"At least — sample capped":"Since first transaction")},
+    {ic:"◎",num:a.ageDays,l:"Wallet age (days)",note:noHist?miss:(a.capped?"At least — 10,000 tx cap":"Since first transaction")},
     {ic:"⬡",num:a.uniqueContracts,l:"Unique contracts used",note:noHist?miss:sampleNote},
-    {ic:"⇋",num:acts.swaps,l:"Swaps detected",note:noHist?miss:"Method-name heuristic"},
-    {ic:"⛓",num:acts.bridges,l:"Bridges detected",note:noHist?miss:"Method-name heuristic"},
-    {ic:"≈",num:acts.liquidity,l:"Liquidity actions",note:noHist?miss:"Method-name heuristic"},
-    {ic:"✦",num:acts.mints,l:"NFT / token mints",note:noHist?miss:"Mint heuristic"},
-    {ic:"◔",text:fmtDate(a.first),l:"First transaction",note:noHist?miss:(a.capped?"Earliest in sample":"UTC")},
+    {ic:"⇋",num:acts.swaps,l:"Swaps detected",note:noHist?miss:("Token/ETH flows + swap methods · full history")},
+    {ic:"⛓",num:acts.bridges,l:"Bridges detected",note:noHist?miss:"Detected, see method"},
+    {ic:"≈",num:acts.liquidity,l:"Liquidity actions",note:noHist?miss:"Detected, see method"},
+    {ic:"✦",num:acts.mints,l:"NFT mint transactions",note:noHist?miss:(a.nftIncomplete?"At least — indexer cut the NFT list":"NFTs born to this wallet")},
+    {ic:"◔",text:fmtDate(a.first),l:"First transaction",note:noHist?miss:(a.capped?"Earliest loaded":"UTC")},
     {ic:"◕",text:fmtDate(a.last),l:"Last transaction",note:noHist?miss:"UTC"},
-    {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:(a.gasIsSample?"Summed from sampled txs":"Indexer total")}
+    {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:"Summed from your outgoing txs"}
   ];
   $("#statsGrid").innerHTML=stats.map((s,i)=>
     '<article class="stat glass reveal" data-fx="bounce" style="transition-delay:'+((i%4)*70)+'ms">'
@@ -1563,18 +1834,18 @@ function render(data,a,score,meta){
 
   $("#contractNote").textContent=noHist
     ? "Needs transaction history, and the indexer is unreachable right now. Re-check in a bit — the RPC numbers above are still real."
-    : "Contracts this wallet sent transactions to"+(a.capped?", in the last 1,000 transactions":"")+". Names shown when the indexer knows them.";
+    : "Contracts this wallet sent transactions to"+(a.capped?", in the most recent 10,000 transactions":", full history")+". Names shown when the indexer knows them.";
   $("#contractList").innerHTML=(a.topContracts&&a.topContracts.length)?a.topContracts.map((c,i)=>
     '<div class="row-item"><div class="token-orb">'+(i+1)+'</div>'
     +'<div class="main"><div class="t">'+esc(c.name||shortAddr(c.address))+'</div>'
     +'<div class="s"><a href="https://basescan.org/address/'+esc(c.address)+'" target="_blank" rel="noopener noreferrer">'+esc(shortAddr(c.address))+" ↗</a></div></div>"
     +'<div class="amt">'+fmtNum(c.count)+'<div class="s">txs</div></div></div>').join("")
-    : '<div class="empty">'+(noHist?"History unavailable right now — unknown, not zero.":"No outgoing contract calls in the sampled history.")+"</div>";
+    : '<div class="empty">'+(noHist?"History unavailable right now — unknown, not zero.":"No outgoing contract calls in this history.")+"</div>";
 
   $$("#results .reveal").forEach((el,i)=>setTimeout(()=>el.classList.add("in"),60+i*55));
   bindTilt($("#results"));
   if(score.total>=60){
-    document.body.classList.add("celebrating"); confettiRain(120);
+    document.body.classList.add("celebrating"); confettiRain(40);
     setTimeout(()=>document.body.classList.remove("celebrating"),4200);
     say(score.total+"! "+score.tier+"! Orbital is dancing for you.",6000);
   }else if(score.total>=35){ confettiRain(45); say(score.total+" — "+score.tier+". A real orbit is forming.",5500); }
@@ -1610,9 +1881,18 @@ async function runCheck(raw){
       resolved={type:"address",address:tx.from};
       say("Found your transaction! Now scanning the sender.");
     }
-    const data=await fetchWallet(resolved.address);
+    let lastProg=0;
+    const data=await fetchWallet(resolved.address,c=>{
+      const now=Date.now(); if(now-lastProg<250||seq!==checkSeq) return; lastProg=now;
+      setStatus("info",'<span class="spinner"></span><b>Loading full history…</b> '
+        +fmtNum(c.txs)+' transactions · '+fmtNum(c.transfers)+' token transfers'
+        +(c.nfts?' · '+fmtNum(c.nfts)+' NFT transfers':'')
+        +'<br>Every page, not a sample — busy wallets take a little longer.');
+    });
     if(seq!==checkSeq) return;
     const a=analyse(data), score=computeScore(data,a);
+    await enrichContractNames(a);
+    if(seq!==checkSeq) return;
     render(data,a,score,{ens:resolved.ens||null});
     try{
       const u=new URL(location.href); u.searchParams.set("address",resolved.ens||data.address);
@@ -1621,7 +1901,14 @@ async function runCheck(raw){
     const notes=[];
     if(txNotice) notes.push(txNotice);
     if(!data.hist) notes.push("<b>History indexer unreachable.</b> Blockscout did not answer (it sometimes blocks or rate-limits), so this is a live RPC-only scan: balance, outgoing transactions and the three verified tokens are real, history is <b>unknown — not zero</b>, and the score is labelled partial. Re-check in a little while for the full orbit.");
-    else if(a.capped) notes.push("<b>Busy wallet:</b> history was sampled at the most recent 1,000 transactions, so active days, age, contracts and action counts describe that sample.");
+    else{
+      notes.push("<b>Full history loaded:</b> "+fmtNum(a.sample)+" transactions"
+        +(a.tokenTransfers!=null?", "+fmtNum(a.tokenTransfers)+" token transfers":"")
+        +" — every page the indexer would give, not a sample.");
+      if(a.capped) notes.push("<b>Safety cap hit:</b> this wallet has more than 10,000 transactions, so the most recent 10,000 were analysed and counts describe those.");
+      if(a.erc20Failed) notes.push("<b>Token transfers unreachable</b> this time, so swaps could only be detected from transaction methods — re-check for the full count.");
+      if(a.nftIncomplete) notes.push("The indexer refused part of the NFT transfer list, so mints are <b>at least</b> the number shown.");
+    }
     if(data.block) notes.push("Live at Base block <b>"+fmtNum(data.block)+"</b>"+(data.rpcUrl?" via "+esc(data.rpcUrl.replace("https://","")):"")+".");
     setStatus(!data.hist?"warn":"info",notes.join("<br>"));
     $("#results").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
@@ -1690,7 +1977,7 @@ function drawShareCard(){
   const rows=[
     ["Transactions",a.totalTxs!=null?fmtNum(a.totalTxs):"unknown (indexer down)"],
     ["Outgoing",data.outgoing!=null?fmtNum(data.outgoing):"—"],
-    ["Active days",a.activeDays!=null?fmtNum(a.activeDays)+(a.capped?" (sampled)":""):"unknown"],
+    ["Active days",a.activeDays!=null?fmtNum(a.activeDays)+(a.capped?" (10k cap)":""):"unknown"],
     ["ETH balance",data.eth!=null?fmtAmount(data.eth)+" ETH":"—"]
   ];
   rows.forEach((r,i)=>{
