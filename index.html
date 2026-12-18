@@ -1184,7 +1184,7 @@ function djScheduler(){
    If the file cannot play, the synthesized WebAudio DJ set takes over. */
 function songEl(){
   if(DJ.song) return DJ.song;
-  const a=new Audio("song.mp3?v=moon150"); a.loop=true; a.preload="auto"; a.volume=1;
+  const a=new Audio("base-to-the-moon.mp3"); a.loop=true; a.preload="auto"; a.volume=1;
   DJ.song=a;
   try{
     const ctx=djInit();
