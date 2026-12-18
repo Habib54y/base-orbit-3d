@@ -313,6 +313,47 @@ footer a{font-weight:900;text-decoration:none}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   html{scroll-behavior:auto}
 }
+
+/* ---- Novelp99 character + 10s MJ-style dance ---- */
+.novel-char{position:relative;width:clamp(160px,36vw,220px);aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.novel-char img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:2;
+ border:3px solid rgba(80,180,255,.9);box-shadow:0 0 0 5px rgba(0,0,255,.35),0 0 34px rgba(0,120,255,.85),0 0 70px rgba(0,220,255,.4),0 22px 34px rgba(0,0,0,.5);
+ animation:ncFloat 3.2s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes ncFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+.nc-floor{position:absolute;left:8%;right:8%;bottom:-12px;height:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,140,255,.65),transparent 70%);filter:blur(3px);z-index:1}
+.nc-spot{position:absolute;inset:-38% -22% -6%;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none;
+ background:conic-gradient(from 180deg at 50% 0%,transparent 42%,rgba(160,220,255,.5) 50%,transparent 58%);filter:blur(6px)}
+.nc-tap{position:absolute;z-index:3;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;
+ color:#bfe4ff;background:rgba(0,0,80,.65);border:1px solid rgba(100,190,255,.6);padding:3px 10px;border-radius:999px;animation:ncFloat 2s ease-in-out infinite}
+.novel-char.mj .nc-spot{opacity:1}
+.novel-char.mj .nc-floor{background:radial-gradient(ellipse,rgba(120,220,255,.95),rgba(0,0,255,.4) 55%,transparent 75%)}
+.novel-char.mj .nc-tap{opacity:0}
+.novel-char.mj img{animation:mjDance 10s cubic-bezier(.4,0,.2,1) 1}
+@keyframes mjDance{
+ 0%{transform:none}
+ 4%{transform:translateY(-6px) rotate(-4deg)}                 /* hat-tip tilt */
+ 8%{transform:translateY(2px) rotate(5deg) scale(.98)}
+ 12%{transform:translateX(-14px) rotate(-3deg)}               /* shoulder pops */
+ 16%{transform:translateX(14px) rotate(3deg)}
+ 20%{transform:translateX(-14px) translateY(-5px) rotate(-4deg)}
+ 24%{transform:translateX(0)}
+ 30%{transform:translateX(58px) translateY(-2px) rotate(2deg)}  /* moonwalk glide -> */
+ 38%{transform:translateX(58px) translateY(2px) rotate(-2deg)}
+ 46%{transform:translateX(-58px) translateY(-2px) rotate(-2deg)}/* moonwalk back */
+ 52%{transform:translateX(-58px) translateY(2px)}
+ 56%{transform:translateX(0) translateY(-10px)}
+ 62%{transform:rotate(360deg) translateY(-14px) scale(1.05)} /* 360 spin */
+ 66%{transform:rotate(360deg)}
+ 72%{transform:rotate(360deg) translateY(-20px) scale(.96,1.08)} /* toe stand */
+ 76%{transform:rotate(360deg) translateY(-20px) scale(.96,1.08)}
+ 80%{transform:rotate(360deg)}
+ 86%{transform:rotate(405deg) translateY(6px);transform-origin:50% 100%} /* anti-gravity lean 45 */
+ 90%{transform:rotate(405deg) translateY(6px)}
+ 94%{transform:rotate(360deg) translateY(-12px) scale(1.07)} /* finishing pose */
+ 97%{transform:rotate(360deg) rotate(-6deg) scale(1.07)}
+ 100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.novel-char img,.novel-char.mj img{animation:none}}
+#splash .nc-tap{display:none}
 </style>
 </head>
 <body class="locked">
@@ -484,7 +525,7 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
     <div>
       <div class="kicker">Read-only &middot; Real data &middot; No wallet connect</div>
       <h1>Your Base<br>wallet,<br><span class="grad">in orbit.</span></h1>
-      <p class="lede">Drop in any Base address and watch <b>Orbital</b> — our blue DJ astronaut — scan the chain live: transactions, active days, contracts, swaps, bridges, mints and balances, turned into one honest <b>0–100 Base Activity Score</b>.</p>
+      <p class="lede">Drop in any Base address and watch <b>Novelp99</b> scan the chain live: transactions, active days, contracts, swaps, bridges, mints and balances, turned into one honest <b>0–100 Base Activity Score</b>.</p>
       <div class="truth"><span aria-hidden="true" style="font-size:20px">&#9673;</span>
         <div><b>The honest part first:</b> Base has <b>no official points or airdrop programme</b>. Anyone showing you &ldquo;Base points&rdquo; invented them. The score here is our own, fully documented activity score — nothing more, and it promises nothing.</div>
       </div>
@@ -494,10 +535,10 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
         <div data-coin="big"></div>
         <div class="mascot-box">
           <div data-mascot></div>
-          <div class="bubble" id="bubble">Yo! I&rsquo;m Orbital. Give me a Base address and let&rsquo;s fly.</div>
+          <div class="bubble" id="bubble">Yo! I&rsquo;m Novelp99. Tap me to dance, or give me a Base address and let&rsquo;s fly.</div>
         </div>
       </div>
-      <div class="dj glass" aria-label="Orbital the AI DJ">
+      <div class="dj glass" aria-label="Novelp99 AI DJ">
         <div class="dj-top"><span><span class="live-dot"></span>ORBITAL &middot; AI DJ</span><span>150 BPM &middot; ORIGINAL</span></div>
         <div id="trackTitle">BASE TO THE MOON</div>
         <div id="sectionLabel">Festival EDM &middot; big room &middot; 150 BPM</div>
@@ -660,57 +701,9 @@ function coinHTML(big){
   +'</div></div><div class="coin-shadow"></div></div>';
 }
 function mascotSVG(){
- return `<svg class="mascot" viewBox="0 0 220 252" role="img" aria-label="Orbital, the blue DJ astronaut mascot">
- <defs>
-  <radialGradient id="orbG${mascotSVG.n=(mascotSVG.n||0)+1}" cx="35%" cy="28%" r="80%">
-    <stop offset="0" stop-color="#9fdcff"/><stop offset=".38" stop-color="#2b6bff"/>
-    <stop offset=".72" stop-color="#0000ff"/><stop offset="1" stop-color="#00007a"/></radialGradient>
-  <linearGradient id="deckG${mascotSVG.n}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#26347e"/><stop offset="1" stop-color="#070b38"/></linearGradient>
- </defs>
- <ellipse cx="110" cy="240" rx="72" ry="9" fill="rgba(0,0,255,.45)"/>
- <g class="body-g">
-  <g class="radar"><circle cx="110" cy="34" r="24" fill="none" stroke="#38e1ff" stroke-width="2" stroke-dasharray="5 7"/>
-    <line x1="110" y1="34" x2="110" y2="10" stroke="#38e1ff" stroke-width="3" stroke-linecap="round"/></g>
-  <line x1="110" y1="48" x2="110" y2="26" stroke="#8fc2ff" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="110" cy="20" r="8" fill="#38e1ff"/><circle cx="107" cy="17" r="2.6" fill="#fff"/>
-  <g class="arm-l"><path d="M58 122 Q28 132 30 164" fill="none" stroke="#1d45ff" stroke-width="17" stroke-linecap="round"/>
-    <circle cx="31" cy="168" r="12" fill="#eaf5ff"/></g>
-  <g class="arm-r"><path d="M162 118 Q196 104 198 74" fill="none" stroke="#1d45ff" stroke-width="17" stroke-linecap="round"/>
-    <circle cx="198" cy="68" r="13" fill="#eaf5ff"/><circle cx="188" cy="54" r="5" fill="#eaf5ff"/><circle cx="200" cy="50" r="5" fill="#eaf5ff"/></g>
-  <path d="M62 196 Q56 128 110 122 Q164 128 158 196 Q110 212 62 196Z" fill="#0a18a8"/>
-  <path d="M74 192 Q72 142 110 138 Q148 142 146 192 Q110 203 74 192Z" fill="#eaf5ff"/>
-  <rect x="94" y="150" width="32" height="32" rx="7.5" fill="#0000ff"/>
-  <circle cx="84" cy="154" r="4" fill="#38e1ff"/><circle cx="136" cy="154" r="4" fill="#43ffc2"/>
-  <g class="head-g">
-    <circle cx="110" cy="92" r="58" fill="url(#orbG${mascotSVG.n})"/>
-    <circle cx="110" cy="92" r="63" fill="rgba(170,220,255,.13)" stroke="rgba(200,232,255,.85)" stroke-width="3"/>
-    <ellipse cx="86" cy="58" rx="26" ry="12" fill="rgba(255,255,255,.55)" transform="rotate(-24 86 58)"/>
-    <path d="M48 92 Q50 38 110 34 Q170 38 172 92" fill="none" stroke="#101a66" stroke-width="9" stroke-linecap="round"/>
-    <rect x="36" y="80" width="24" height="42" rx="12" fill="#101a66"/>
-    <rect x="160" y="80" width="24" height="42" rx="12" fill="#101a66"/>
-    <rect x="42" y="88" width="12" height="26" rx="6" fill="#38e1ff"/>
-    <rect x="166" y="88" width="12" height="26" rx="6" fill="#38e1ff"/>
-    <g class="eye"><ellipse cx="88" cy="94" rx="12" ry="15" fill="#fff"/>
-      <g class="pupil"><circle cx="89" cy="97" r="7" fill="#05053a"/><circle cx="92" cy="93" r="2.6" fill="#fff"/></g></g>
-    <g class="eye"><ellipse cx="132" cy="94" rx="12" ry="15" fill="#fff"/>
-      <g class="pupil"><circle cx="133" cy="97" r="7" fill="#05053a"/><circle cx="136" cy="93" r="2.6" fill="#fff"/></g></g>
-    <ellipse cx="70" cy="116" rx="9" ry="5" fill="rgba(120,220,255,.75)"/>
-    <ellipse cx="150" cy="116" rx="9" ry="5" fill="rgba(120,220,255,.75)"/>
-    <path class="mouth" d="M96 116 Q110 130 124 116 Q110 122 96 116Z" fill="#05053a"/>
-    <path d="M102 122 Q110 128 118 122 Q110 125 102 122Z" fill="#ff7ab0"/>
-  </g>
-  <g>
-    <rect x="18" y="196" width="184" height="42" rx="14" fill="url(#deckG${mascotSVG.n})" stroke="rgba(140,190,255,.55)" stroke-width="2"/>
-    <g class="disc"><circle cx="58" cy="217" r="17" fill="#05051f" stroke="#38e1ff" stroke-width="2"/>
-      <circle cx="58" cy="217" r="6" fill="#0000ff"/><circle cx="58" cy="205" r="2.6" fill="#fff"/></g>
-    <g class="disc"><circle cx="162" cy="217" r="17" fill="#05051f" stroke="#7c5cff" stroke-width="2"/>
-      <circle cx="162" cy="217" r="6" fill="#0000ff"/><circle cx="162" cy="205" r="2.6" fill="#fff"/></g>
-    <rect x="92" y="206" width="36" height="5" rx="2.5" fill="#38e1ff"/>
-    <rect x="92" y="216" width="24" height="5" rx="2.5" fill="#43ffc2"/>
-    <circle cx="98" cy="230" r="3.5" fill="#ffd166"/><circle cx="110" cy="230" r="3.5" fill="#ff7ab0"/><circle cx="122" cy="230" r="3.5" fill="#38e1ff"/>
-  </g>
- </g></svg>`;
+ return '<div class="mascot novel-char" role="button" tabindex="0" aria-label="Novelp99 character — tap to dance">'
+  +'<div class="nc-spot"></div><img src="novelp99.jpg" alt="Novelp99">'
+  +'<div class="nc-floor"></div><span class="nc-tap">Tap me \uD83D\uDD7A</span></div>';
 }
 $$("[data-coin]").forEach(el=>el.innerHTML=coinHTML(el.dataset.coin==="big"));
 $$("[data-mascot]").forEach(el=>el.innerHTML=mascotSVG());
@@ -768,9 +761,13 @@ document.addEventListener("pointerdown",e=>{
   if(coin){ replay(coin,"burst-spin"); sparks(x,y,30,170); ringFX(x,y); setTimeout(()=>ringFX(x,y,"pulse-ring"),120);
     say("That blue square never lands. It just orbits.",3200); return; }
   const masc=e.target.closest(".mascot");
-  if(masc){ replay(masc,"jump"); sparks(x,y,22,130); ringFX(x,y,"pulse-ring");
-    const lines=["Drop a Base address — I will scan it.","Read-only. No wallet connect, ever.","150 BPM. Zero fake points.","Spin the blue square, then scan a wallet.","I DJ while the RPC does the work."];
-    say(lines[Math.floor(Math.random()*lines.length)],3200); return; }
+  if(masc){
+    if(masc.closest("#splash")) return; /* splash tap enters the site; hero character dances */
+    masc.classList.remove("mj"); void masc.offsetWidth; masc.classList.add("mj");
+    clearTimeout(masc._mj); masc._mj=setTimeout(()=>masc.classList.remove("mj"),10200);
+    sparks(x,y,30,170); ringFX(x,y,"pulse-ring");
+    [1400,3000,4800,6200,8000,9400].forEach(t=>setTimeout(()=>{const r=masc.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,24,160);ringFX(r.left+r.width/2,r.top+r.height/2,"pulse-ring");},t));
+    say("Hee-hee! Novelp99 moonwalk \u2014 Based On Base!",5000); return; }
   const el=e.target.closest("[data-fx],button,a,.stat,input");
   if(!el){ ringFX(x,y,"pulse-ring"); sparks(x,y,7,60); return; }
   const fx=el.dataset.fx||(el.classList.contains("stat")?"bounce":el.tagName==="A"?"pulse":el.tagName==="INPUT"?"glow":"ripple");
@@ -1372,10 +1369,10 @@ async function bsJSON(url,ms){
   for(let attempt=0;attempt<3;attempt++){
     try{
       const r=await fetchTO(url,{headers:{"Accept":"application/json"}},ms||25000);
-      if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(2500*(attempt+1)); continue; }
+      if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(1200*(attempt+1)); continue; }
       if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
       return await r.json();
-    }catch(e){ last=e; if(attempt<2) await sleep(700*(attempt+1)); }
+    }catch(e){ last=e; if(attempt<2) await sleep(300*(attempt+1)); }
   }
   throw last||new Error("indexer unreachable");
 }
@@ -1397,20 +1394,29 @@ function normTxV2(t){
     selector:t.raw_input&&t.raw_input.length>=10?low(t.raw_input.slice(0,10)):null,
     failed:t.status==="error"||t.result==="error"||!!t.revert_reason};
 }
+/* ---- SPEED (2026-12-19): few big requests, everything parallel ----
+   Old scan: ERC-20 was ~22 sequential cursor pages. Now:
+   - txlist/internal: ONE legacy request (offset=10000 = the cap)
+   - ERC-20: v2 cursor SPLIT into 2.5M-block windows fetched 8-at-a-time
+     (cursor {block_number,index} verified live; windows are disjoint)
+   - NFT pages in parallel batches; balances/info alongside
+   - contract names never block the render; session cache = instant repeat */
+async function pool(items,limit,fn){
+  let i=0;
+  await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{
+    while(i<items.length){ const k=i++; await fn(items[k],k); }
+  }));
+}
+function legacyPage(address,action,page,offset){
+  return bsJSON("https://base.blockscout.com/api?module=account&action="+action
+    +"&address="+encodeURIComponent(address)+"&page="+page+"&offset="+offset+"&sort=desc",30000)
+    .then(j=>Array.isArray(j.result)?j.result:[]);
+}
 async function fetchTxList(address,progress){
-  /* Legacy big pages first; v2 cursor pages only if that fails. */
   try{
-    const txs=[]; let capped=false;
-    for(let page=1;txs.length<HISTORY_CAP;page++){
-      const j=await bsJSON("https://base.blockscout.com/api?module=account&action=txlist&address="
-        +encodeURIComponent(address)+"&page="+page+"&offset=2500&sort=desc",35000);
-      const rows=Array.isArray(j.result)?j.result:[];
-      rows.forEach(t=>txs.push(normTxV1(t)));
-      progress("txs",txs.length);
-      if(rows.length<2500) break;
-      if(txs.length>=HISTORY_CAP) capped=true;
-    }
-    return {txs:txs.slice(0,HISTORY_CAP),capped:capped};
+    const rows=await legacyPage(address,"txlist",1,HISTORY_CAP);
+    progress("txs",rows.length);
+    return {txs:rows.map(normTxV1),capped:rows.length>=HISTORY_CAP};
   }catch(e){
     const txs=[]; let params={items_count:"100"},capped=false;
     while(txs.length<HISTORY_CAP){
@@ -1425,41 +1431,58 @@ async function fetchTxList(address,progress){
     return {txs:txs.slice(0,HISTORY_CAP),capped:capped};
   }
 }
-async function fetchErc20(address,progress){
-  const out=[]; let params={type:"ERC-20",items_count:"100"},capped=false;
-  while(out.length<TRANSFER_CAP){
-    const j=await bsJSON(BLOCKSCOUT+"/addresses/"+encodeURIComponent(address)
-      +"/token-transfers?"+new URLSearchParams(params).toString(),25000);
-    (j.items||[]).forEach(x=>out.push({hash:low(x.transaction_hash),
-      from:low(partyHash(x.from)),to:low(partyHash(x.to)),
-      token:low(x.token&&(x.token.address_hash||x.token.address)),
-      method:x.method&&!/^0x/.test(x.method)?x.method:null,
-      selector:x.method&&/^0x[0-9a-fA-F]{8}$/.test(x.method)?low(x.method):null}));
-    progress("transfers",out.length);
-    if(!j.next_page_params) break;
-    if(out.length>=TRANSFER_CAP){ capped=true; break; }
-    params=Object.assign({type:"ERC-20",items_count:"100"},j.next_page_params);
-  }
-  return {rows:out,capped:capped};
+async function fetchErc20(address,progress,topBlock){
+  const enc=encodeURIComponent(address), W=2500000;
+  const top=(topBlock&&topBlock>0)?topBlock:80000000, windows=[];
+  for(let hi=top;hi>0;hi-=W) windows.push([Math.max(0,hi-W),hi]);
+  const out=[]; let failed=0;
+  await pool(windows,12,async win=>{
+    const lo=win[0],hi=win[1];
+    let params={type:"ERC-20",items_count:"100",block_number:String(hi),index:"999999"};
+    try{
+      while(true){
+        const j=await bsJSON(BLOCKSCOUT+"/addresses/"+enc
+          +"/token-transfers?"+new URLSearchParams(params).toString(),25000);
+        const items=j.items||[];
+        items.forEach(x=>{ if(x.block_number>lo&&x.block_number<=hi) out.push({
+          hash:low(x.transaction_hash),from:low(partyHash(x.from)),to:low(partyHash(x.to)),
+          token:low(x.token&&(x.token.address_hash||x.token.address)),
+          method:x.method&&!/^0x/.test(x.method)?x.method:null,
+          selector:x.method&&/^0x[0-9a-fA-F]{8}$/.test(x.method)?low(x.method):null}); });
+        progress("transfers",out.length);
+        if(!items.length||!j.next_page_params) break;
+        if(items[items.length-1].block_number<=lo) break;
+        params=Object.assign({type:"ERC-20",items_count:"100"},j.next_page_params);
+      }
+    }catch(e){ failed++; }
+  });
+  if(failed===windows.length) throw new Error("erc20 unreachable");
+  return {rows:out.slice(0,TRANSFER_CAP),capped:out.length>TRANSFER_CAP||failed>0};
 }
-async function fetchLegacy(address,action,progress,key){
-  /* NFT/internal streams: a page the indexer 500s on must not kill the
-     scan — keep what we have and flag it incomplete, honestly. */
+async function fetchLegacy(address,action,progress,key,offset){
+  /* Page 1, then any further pages 4-at-a-time. A page the indexer
+     500s on must not kill the scan — flag incomplete, honestly. */
+  offset=offset||1000;
   const rows=[]; let incomplete=false;
-  for(let page=1;rows.length<TRANSFER_CAP;page++){
-    let j;
-    try{ j=await bsJSON("https://base.blockscout.com/api?module=account&action="+action
-      +"&address="+encodeURIComponent(address)+"&page="+page+"&offset=1000&sort=desc",35000); }
-    catch(e){ incomplete=true; break; }
-    const r=Array.isArray(j.result)?j.result:[];
-    r.forEach(x=>rows.push(x));
+  let first;
+  try{ first=await legacyPage(address,action,1,offset); }
+  catch(e){ return {rows:rows,incomplete:true}; }
+  rows.push.apply(rows,first); if(key) progress(key,rows.length);
+  let next=2, done=first.length<offset;
+  while(!done&&rows.length<TRANSFER_CAP){
+    const pages=[next,next+1,next+2,next+3]; next+=4;
+    const res=await Promise.allSettled(pages.map(pg=>legacyPage(address,action,pg,offset)));
+    for(const r of res){
+      if(r.status!=="fulfilled"){ incomplete=true; done=true; continue; }
+      rows.push.apply(rows,r.value);
+      if(r.value.length<offset) done=true;
+    }
     if(key) progress(key,rows.length);
-    if(r.length<1000) break;
-    if(rows.length>=TRANSFER_CAP) incomplete=true;
   }
-  return {rows:rows,incomplete:incomplete};
+  if(rows.length>=TRANSFER_CAP) incomplete=true;
+  return {rows:rows.slice(0,TRANSFER_CAP),incomplete:incomplete};
 }
-async function fetchHistory(address,onProgress){
+async function fetchHistory(address,onProgress,topBlock){
   const enc=encodeURIComponent(address);
   const counts={txs:0,transfers:0,nfts:0};
   const progress=(k,n)=>{ counts[k]=n; if(onProgress) onProgress(counts); };
@@ -1467,10 +1490,10 @@ async function fetchHistory(address,onProgress){
     bsGet("/addresses/"+enc),
     bsGet("/addresses/"+enc+"/token-balances"),
     fetchTxList(address,progress),
-    fetchErc20(address,progress),
-    fetchLegacy(address,"txlistinternal",progress,null),
-    fetchLegacy(address,"tokennfttx",progress,"nfts"),
-    fetchLegacy(address,"token1155tx",progress,null)
+    fetchErc20(address,progress,topBlock),
+    fetchLegacy(address,"txlistinternal",progress,null,10000),
+    fetchLegacy(address,"tokennfttx",progress,"nfts",1000),
+    fetchLegacy(address,"token1155tx",progress,null,1000)
   ]);
   const val=r=>r.status==="fulfilled"?r.value:null;
   const tx=val(txR);
@@ -1494,6 +1517,9 @@ async function fetchHistory(address,onProgress){
 }
 
 async function fetchWallet(address,onProgress){
+  const cacheKey="baseOrbitScan:"+address.toLowerCase();
+  try{ const c=JSON.parse(sessionStorage.getItem(cacheKey)||"null");
+    if(c&&Date.now()-c.t<600000&&c.data&&c.data.hist) return c.data; }catch(e){}
   const padded=address.toLowerCase().replace(/^0x/,"").padStart(64,"0");
   const rpcReqs=[
     {method:"eth_getBalance",params:[address,"latest"]},
@@ -1502,9 +1528,13 @@ async function fetchWallet(address,onProgress){
   ].concat(VERIFIED_TOKENS.map(t=>({method:"eth_call",
     params:[{to:t.address,data:"0x70a08231"+padded},"latest"]})));
 
-  const [rpcRes,histRes]=await Promise.allSettled([rpcBatch(rpcReqs),fetchHistory(address,onProgress)]);
-  const rpc=rpcRes.status==="fulfilled"?rpcRes.value:null;
-  const hist=histRes.status==="fulfilled"?histRes.value:null;
+  /* RPC first (sub-second): basics on screen instantly, and its block
+     number sizes the parallel ERC-20 windows. History right after. */
+  const rpc=await rpcBatch(rpcReqs).catch(()=>null);
+  const topBlock=(rpc&&rpc.results[2])?parseInt(rpc.results[2],16):null;
+  if(onProgress&&rpc) onProgress({txs:0,transfers:0,nfts:0,rpc:true,
+    outgoing:rpc.results[1]?parseInt(rpc.results[1],16):null});
+  const hist=await fetchHistory(address,onProgress,topBlock).catch(()=>null);
   if(!rpc&&!hist) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
 
   let eth=null,outgoing=null,block=null,verified=[];
@@ -1523,8 +1553,10 @@ async function fetchWallet(address,onProgress){
   }
   if(eth==null&&hist&&hist.info&&hist.info.coin_balance!=null)
     eth=parseFloat(formatUnits(String(hist.info.coin_balance),18));
-  return {address:address,eth:eth,outgoing:outgoing,block:block,verified:verified,
+  const data={address:address,eth:eth,outgoing:outgoing,block:block,verified:verified,
           hist:hist,rpcUrl:rpc?rpc.url:null};
+  if(hist) try{ sessionStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),data:data})); }catch(e){}
+  return data;
 }
 
 /* ---------- analysis ---------- */
@@ -1827,7 +1859,7 @@ function render(data,a,score,meta){
   if(score.total>=60){
     document.body.classList.add("celebrating"); confettiRain(40);
     setTimeout(()=>document.body.classList.remove("celebrating"),4200);
-    say(score.total+"! "+score.tier+"! Orbital is dancing for you.",6000);
+    say(score.total+"! "+score.tier+"! Novelp99 is dancing for you.",6000);
   }else if(score.total>=35){ confettiRain(45); say(score.total+" — "+score.tier+". A real orbit is forming.",5500); }
   else say(score.partial?"Partial scan only — the indexer is hiding. The RPC numbers are real.":"Every legend started as a New Orb. Keep flying.",5500);
 }
@@ -1867,11 +1899,11 @@ async function runCheck(raw){
       setStatus("info",'<span class="spinner"></span><b>Loading full history…</b> '
         +fmtNum(c.txs)+' transactions · '+fmtNum(c.transfers)+' token transfers'
         +(c.nfts?' · '+fmtNum(c.nfts)+' NFT transfers':'')
-        +'<br>Every page, not a sample — busy wallets take a little longer.');
+        +((c.rpc&&c.outgoing!=null)?"<br>Live RPC: "+fmtNum(c.outgoing)+" outgoing transactions — full history loading in parallel…":"<br>Full history in parallel — not a sample."));
     });
     if(seq!==checkSeq) return;
     const a=analyse(data), score=computeScore(data,a);
-    await enrichContractNames(a);
+    await Promise.race([enrichContractNames(a),sleep(1200)]); /* names are nice, speed is nicer */
     if(seq!==checkSeq) return;
     render(data,a,score,{ens:resolved.ens||null});
     try{
@@ -2006,6 +2038,235 @@ $("#downloadCard").addEventListener("click",drawShareCard);
     const a=p.get("address")||p.get("wallet")||p.get("q");
     if(a){ pendingAddress=a; $("#addrInput").value=a; }
   }catch(e){}
+})();
+/* ---------- AI chat (free no-key LLM + live real data fallback) ----------
+   Pollinations text API: CORS *, anonymous tier verified 2026-12-19
+   (rate-limited ~1 reply/45s per network, so fallback matters).
+   Prices: CoinGecko public API verified CORS. Gas/block: Base RPC.
+   No API keys anywhere. Never fake prices. */
+(function(){
+ const css=document.createElement("style"); css.textContent=`
+ #chatBtn{position:fixed;right:16px;bottom:16px;z-index:9998;width:60px;height:60px;border-radius:50%;border:2px solid rgba(120,200,255,.9);
+  background:linear-gradient(145deg,#0033ff,#0000aa);color:#fff;font-size:27px;cursor:pointer;box-shadow:0 0 24px rgba(0,110,255,.8),0 10px 24px rgba(0,0,0,.5)}
+ #chatBtn:active{transform:scale(.93)}
+ #chatPanel{position:fixed;right:12px;bottom:86px;z-index:9999;width:min(370px,calc(100vw - 24px));height:min(540px,72vh);display:none;flex-direction:column;
+  background:#050b2e;border:1px solid rgba(110,190,255,.65);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(0,90,255,.45);color:#fff}
+ #chatPanel.open{display:flex}
+ .ch-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#0000cc,#0055ff)}
+ .ch-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #7fd0ff}
+ .ch-head b{font-size:16px}.ch-head small{display:block;color:#cfe8ff;font-size:11px}
+ .ch-x{margin-left:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+ #chMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#050b2e}
+ .ch-m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+ .ch-m.ai{background:#0d1c5c;border:1px solid rgba(110,180,255,.35);align-self:flex-start;border-bottom-left-radius:4px}
+ .ch-m.me{background:#0055ff;align-self:flex-end;border-bottom-right-radius:4px}
+ .ch-m.typing{color:#9fc9ff}
+ .ch-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+ .ch-chips button{background:#0d1c5c;color:#cfe8ff;border:1px solid rgba(110,180,255,.5);border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+ .ch-row{display:flex;gap:8px;padding:10px 12px 6px}
+ .ch-row input{flex:1;background:#0a1647;border:1px solid rgba(110,180,255,.55);border-radius:999px;color:#fff;padding:11px 15px;font-size:15px;outline:none;min-width:0}
+ .ch-row button{background:#0055ff;border:0;color:#fff;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}
+ .ch-note{font-size:10.5px;color:#8fb4e8;text-align:center;padding:0 10px 9px}`;
+ document.head.appendChild(css);
+ const btn=document.createElement("button"); btn.id="chatBtn"; btn.type="button"; btn.textContent="💬"; btn.setAttribute("aria-label","AI chat");
+ const panel=document.createElement("div"); panel.id="chatPanel";
+ panel.innerHTML='<div class="ch-head"><img src="novelp99.jpg" alt=""><div><b>Novelp99 AI</b><small>Base & crypto assistant · online</small></div>'
+  +'<button class="ch-x" type="button" aria-label="Close">✕</button></div><div id="chMsgs"></div>'
+  +'<div class="ch-chips">'+["BTC price?","ETH price?","What is Base?","Base gas?","My score?"].map(q=>'<button type="button">'+q+'</button>').join("")+'</div>'
+  +'<div class="ch-row"><input id="chIn" placeholder="Ask about crypto, Base, anything…" autocomplete="off"><button id="chSend" type="button">Send</button></div>'
+  +'<div class="ch-note">AI can make mistakes · live prices from CoinGecko · not financial advice</div>';
+ document.body.append(btn,panel);
+ const msgs=panel.querySelector("#chMsgs"), input=panel.querySelector("#chIn");
+ let greeted=false;
+ function add(text,who){ const d=document.createElement("div"); d.className="ch-m "+who; d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d; }
+ btn.onclick=()=>{ panel.classList.toggle("open");
+   if(panel.classList.contains("open")){ if(!greeted){greeted=true;add("Yo! I'm Novelp99 AI 🟦 Ask me anything — crypto prices, Base, swaps, gas, your wallet score, or anything else.","ai");} input.focus(); } };
+ panel.querySelector(".ch-x").onclick=()=>panel.classList.remove("open");
+ panel.querySelectorAll(".ch-chips button").forEach(b=>b.onclick=()=>ask(b.textContent));
+
+ const COINS={btc:["bitcoin","Bitcoin"],bitcoin:["bitcoin","Bitcoin"],eth:["ethereum","Ethereum"],ethereum:["ethereum","Ethereum"],
+  sol:["solana","Solana"],solana:["solana","Solana"],usdc:["usd-coin","USDC"],doge:["dogecoin","Dogecoin"],
+  xrp:["ripple","XRP"],bnb:["binancecoin","BNB"],aero:["aerodrome-finance","Aerodrome (Base)"],
+  degen:["degen-base","Degen (Base)"],brett:["brett","Brett (Base)"],link:["chainlink","Chainlink"],avax:["avalanche-2","Avalanche"]};
+ async function priceAnswer(q){
+   const found=Object.keys(COINS).filter(k=>new RegExp("\\b"+k+"\\b").test(q));
+   const list=[...new Map((found.length?found:["btc","eth"]).map(k=>[COINS[k][0],COINS[k]])).values()];
+   const r=await fetchTO("https://api.coingecko.com/api/v3/simple/price?ids="+list.map(x=>x[0]).join(",")
+     +"&vs_currencies=usd&include_24hr_change=true",{},12000);
+   if(!r.ok) throw new Error("price api "+r.status);
+   const j=await r.json();
+   const lines=list.filter(x=>j[x[0]]).map(x=>{const d=j[x[0]],c=d.usd_24h_change;
+     return x[1]+": $"+Number(d.usd).toLocaleString("en-US",{maximumFractionDigits:d.usd<1?6:2})
+      +(c!=null?"  ("+(c>=0?"▲ +":"▼ ")+c.toFixed(2)+"% 24h)":"");});
+   if(!lines.length) throw new Error("no price");
+   return lines.join("\n")+"\n\nLive from CoinGecko just now. Not financial advice 🟦";
+ }
+ function kb(q){
+   if(/\b(hi|hello|hey|salam|assalamu)\b/.test(q)) return "Hello bhai! 🟦 Ask me BTC/ETH price, Base gas, what Base is, or scan a wallet and ask about your score.";
+   if(/novelp99|who (made|built|created)/.test(q)) return "This site was built by Novelp99 (@Novelp99 on X) 🟦 Based On Base!";
+   if(/airdrop|points|token.*base|base.*token/.test(q)) return "Honest answer: Base has NO official points or airdrop programme right now, and no official Base token announced. That's why this site shows real onchain activity and our own documented score — never fake points. Beware of fake airdrop links asking for seed phrases.";
+   if(/what is base|base chain|base mainnet|8453/.test(q)) return "Base is an Ethereum Layer-2 chain built by Coinbase (chain ID 8453) 🟦 Fast, cheap transactions, ETH for gas, huge DeFi/NFT/social ecosystem — Aerodrome, Uniswap, Farcaster and more. Official: base.org · @base on X.";
+   if(/score|how.*calculated|formula/.test(q)) return current
+     ? "Your last scan: "+current.score.total+"/100 — "+current.score.tier+" 🟦\nScore = transactions 25 + active days 20 + wallet age 15 + unique contracts 15 + action diversity 15 + balance & tokens 10. Full formula is in Data sources & method on the page."
+     : "Scan a wallet first, then ask me again 🟦 Score = transactions 25 + active days 20 + wallet age 15 + unique contracts 15 + diversity 15 + balance & tokens 10.";
+   if(/how.*(scan|use|check)|scan.*wallet/.test(q)) return "Paste any Base address (0x…), ENS name, explorer link or tx hash in the checker and tap Scan. No wallet connection, read-only, real data. Busy wallets load full history in parallel.";
+   if(/swap/.test(q)) return "A swap = trading one token for another on a DEX like Uniswap or Aerodrome. This site detects swaps from transaction methods + real token in/out flow, so the count is a solid floor — never invented.";
+   if(/bridge/.test(q)) return "Bridging moves assets between chains, e.g. Ethereum → Base. Use official bridges (bridge.base.org) or trusted ones, always double-check the URL, and never share your seed phrase.";
+   if(/seed|private key|scam|safe/.test(q)) return "⚠️ Never share your seed phrase or private key with anyone — no real support, airdrop or website needs it. This site is read-only and never connects your wallet.";
+   if(/gas fee|what is gas/.test(q)) return "Gas is the network fee paid in ETH. On Base it's usually a fraction of a cent. Ask me 'Base gas?' for the live number.";
+   return null;
+ }
+ async function answer(raw){
+   const q=raw.toLowerCase();
+   if(/price|dam|koto|\$|usd|worth/.test(q)&&Object.keys(COINS).some(k=>new RegExp("\\b"+k+"\\b").test(q))||/^(btc|eth) price/.test(q)){
+     try{ return await priceAnswer(q); }catch(e){ return "Price API is down right now, so I won't guess a number. Try again in a minute 🟦"; } }
+   if(/gas|gwei|block (number|height)|latest block/.test(q)&&!/what is/.test(q)){
+     try{ const {results}=await rpcBatch([{method:"eth_gasPrice",params:[]},{method:"eth_blockNumber",params:[]}]);
+       return "Live Base network 🟦\nGas price: "+(parseInt(results[0],16)/1e9).toFixed(4)+" gwei\nLatest block: "+parseInt(results[1],16).toLocaleString()
+        +"\nBase transactions usually cost a fraction of a cent."; }
+     catch(e){ return "Base RPC didn't answer just now — try again in a moment."; } }
+   const k=kb(q); if(k) return k;
+   /* real LLM */
+   try{
+     const sys="You are Novelp99 AI, a friendly crypto assistant on Base Orbit 3D, a Base mainnet wallet tracker built by @Novelp99. Answer helpfully and briefly (under 120 words), especially crypto and Base chain. Base has no official points/airdrop/token - never invent one. Never give financial advice or price predictions as fact; say not financial advice when relevant. Never ask for seed phrases.";
+     const r=await fetchTO("https://text.pollinations.ai/openai",{method:"POST",
+       headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({messages:[{role:"system",content:sys},{role:"user",content:raw}]})},30000);
+     const j=await r.json().catch(()=>null);
+     const t=j&&j.choices&&j.choices[0]&&j.choices[0].message?String(j.choices[0].message.content||"").trim():"";
+     if(r.ok&&t) return t;
+     throw new Error("llm "+r.status);
+   }catch(e){
+     return "My AI brain is rate-limited for a few seconds (free AI, 1 reply per ~45s) 🟦 Ask again shortly — or ask me BTC/ETH price, Base gas, what Base is, swaps, bridges or your score, those always work live.";
+   }
+ }
+ let busy=false;
+ async function ask(text){
+   text=String(text||input.value).trim(); if(!text||busy) return;
+   busy=true; input.value=""; add(text,"me");
+   const t=add("Novelp99 AI is thinking…","ai typing");
+   try{ t.textContent=await answer(text); }catch(e){ t.textContent="Something went wrong — try again 🟦"; }
+   t.classList.remove("typing"); msgs.scrollTop=msgs.scrollHeight; busy=false;
+ }
+ panel.querySelector("#chSend").onclick=()=>ask();
+ input.addEventListener("keydown",e=>{ if(e.key==="Enter") ask(); });
+})();
+/* ---------- 3-dot menu + Base Square Catcher game ---------- */
+(function(){
+ const css=document.createElement("style"); css.textContent=`
+ #dotBtn{position:fixed;top:14px;right:14px;z-index:9998;width:46px;height:46px;border-radius:50%;border:1px solid rgba(130,200,255,.8);
+  background:rgba(4,12,60,.88);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 18px rgba(0,100,255,.6)}
+ #dotMenu{position:fixed;top:68px;right:12px;z-index:9999;width:min(300px,calc(100vw - 24px));background:#050b2e;color:#fff;
+  border:1px solid rgba(110,190,255,.65);border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.65);
+  opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:.22s;transform-origin:top right}
+ #dotMenu.open{opacity:1;transform:none;pointer-events:auto}
+ #dotMenu a,#dotMenu button{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#fff;
+  text-decoration:none;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;box-sizing:border-box}
+ #dotMenu a:hover,#dotMenu button:hover{background:#0d1c5c}
+ #dotMenu small{display:block;color:#9fc9ff;font-size:11.5px;font-weight:600}
+ #dotMenu .tg{background:linear-gradient(90deg,#0055ff,#0099ff);margin-bottom:4px}
+ #dotMenu .tg small{color:#d8efff}
+ #gameModal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(1,3,24,.92);padding:12px}
+ #gameModal.open{display:flex}
+ .gm-box{background:#050b2e;border:1px solid rgba(110,190,255,.7);border-radius:20px;padding:14px;width:min(430px,100%);color:#fff;text-align:center;box-shadow:0 0 40px rgba(0,100,255,.5)}
+ .gm-box h3{margin:2px 0 4px;font-size:20px}.gm-hud{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:#bfe4ff;margin:6px 2px}
+ #gmCanvas{width:100%;height:min(480px,58vh);background:linear-gradient(#03082a,#06145a);border-radius:14px;touch-action:none;display:block}
+ .gm-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+ .gm-row button{background:#0055ff;border:0;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;cursor:pointer}
+ .gm-row button.alt{background:#0d1c5c;border:1px solid rgba(110,190,255,.6)}
+ #gmOver{font-weight:800;color:#7fd0ff;min-height:20px;margin-top:6px}`;
+ document.head.appendChild(css);
+ const mail="mailto:khannovel37@gmail.com?subject="+encodeURIComponent("Base Orbit 3D feedback")
+  +"&body="+encodeURIComponent("Hi Novelp99,\n\nMy feedback for Base Orbit 3D:\n\n\nMy wallet (optional):\n\nThanks!");
+ const btn=document.createElement("button"); btn.id="dotBtn"; btn.type="button"; btn.textContent="⋮"; btn.setAttribute("aria-label","Menu");
+ const menu=document.createElement("div"); menu.id="dotMenu";
+ menu.innerHTML=
+  '<a class="tg" href="https://t.me/Airdroptechbd" target="_blank" rel="noopener"><span>✈️</span><span>Join TG Channel<small>@Airdroptechbd · airdrops & crypto updates</small></span></a>'
+ +'<button type="button" id="menuGame"><span>🎮</span><span>Game<small>Base Square Catcher</small></span></button>'
+ +'<a href="'+mail+'"><span>✉️</span><span>Share your feedback<small>khannovel37@gmail.com</small></span></a>'
+ +'<a href="https://x.com/Novelp99" target="_blank" rel="noopener"><span>𝕏</span><span>@Novelp99 on X<small>builder</small></span></a>'
+ +'<a href="https://x.com/base" target="_blank" rel="noopener"><span>🟦</span><span>Base on X<small>@base · official</small></span></a>'
+ +'<a href="https://basescan.org" target="_blank" rel="noopener"><span>🔎</span><span>Basescan<small>Base mainnet explorer</small></span></a>'
+ +'<a href="https://www.base.org" target="_blank" rel="noopener"><span>🌐</span><span>base.org<small>official website</small></span></a>'
+ +'<a href="https://github.com/Habib54y/base-orbit-3d" target="_blank" rel="noopener"><span>💻</span><span>GitHub repo<small>open source</small></span></a>';
+ document.body.append(btn,menu);
+ btn.onclick=e=>{ e.stopPropagation(); menu.classList.toggle("open"); };
+ document.addEventListener("click",e=>{ if(!menu.contains(e.target)) menu.classList.remove("open"); });
+
+ /* game */
+ const modal=document.createElement("div"); modal.id="gameModal";
+ modal.innerHTML='<div class="gm-box"><h3>🟦 Base Square Catcher</h3>'
+  +'<div class="gm-hud"><span id="gmScore">Score 0</span><span id="gmLives">❤️❤️❤️</span><span id="gmBest"></span></div>'
+  +'<canvas id="gmCanvas"></canvas><div id="gmOver">Catch blue squares · golden = bonus · avoid 🐛 scams!</div>'
+  +'<div class="gm-row"><button id="gmStart" type="button">▶ Start</button><button id="gmPause" class="alt" type="button">Pause</button>'
+  +'<button id="gmShare" class="alt" type="button" style="display:none">Copy score</button><button id="gmClose" class="alt" type="button">✕ Close</button></div></div>';
+ document.body.appendChild(modal);
+ const cv=modal.querySelector("#gmCanvas"), x=cv.getContext("2d");
+ const img=new Image(); img.src="novelp99.jpg";
+ let W=400,H=480,px=200,items=[],score=0,lives=3,run=false,paused=false,raf=0,last=0,spawn=0,speed=1;
+ let best=+(localStorage.getItem("baseCatcherBest")||0);
+ const $g=s=>modal.querySelector(s);
+ function hud(){ $g("#gmScore").textContent="Score "+score; $g("#gmLives").textContent="❤️".repeat(Math.max(0,lives))||"💀"; $g("#gmBest").textContent="Best "+best; }
+ function size(){ const r=cv.getBoundingClientRect(); W=cv.width=Math.round(r.width*2); H=cv.height=Math.round(r.height*2); px=Math.min(px||W/2,W-50); }
+ function draw(){
+   x.clearRect(0,0,W,H);
+   x.fillStyle="rgba(140,200,255,.8)";
+   for(let i=0;i<40;i++){ x.fillRect((i*137)%W,(i*211)%H,2.5,2.5); }
+   items.forEach(it=>{
+     if(it.t==="bug"){ x.font=(it.s*1.15)+"px serif"; x.textAlign="center"; x.fillText("🐛",it.x,it.y+it.s/3); }
+     else{ x.save(); x.translate(it.x,it.y); x.rotate(it.r);
+       x.fillStyle=it.t==="gold"?"#ffd166":"#0000ff"; x.shadowColor=it.t==="gold"?"#ffd166":"#3388ff"; x.shadowBlur=22;
+       const s=it.s; x.beginPath(); x.roundRect(-s/2,-s/2,s,s,s*.18); x.fill();
+       x.shadowBlur=0; x.strokeStyle="rgba(180,225,255,.9)"; x.lineWidth=3; x.stroke(); x.restore(); }
+   });
+   const s=Math.min(130,W*.24);
+   x.save(); x.beginPath(); x.arc(px,H-s/2-14,s/2,0,7); x.clip();
+   if(img.complete) x.drawImage(img,px-s/2,H-s-14,s,s); x.restore();
+   x.beginPath(); x.arc(px,H-s/2-14,s/2,0,7); x.strokeStyle="#55bbff"; x.lineWidth=5; x.shadowColor="#0088ff"; x.shadowBlur=24; x.stroke();
+ }
+ function over(){
+   run=false; cancelAnimationFrame(raf);
+   if(score>best){ best=score; localStorage.setItem("baseCatcherBest",best); }
+   hud(); $g("#gmOver").textContent="Game over! Score "+score+" · Best "+best+" 🟦";
+   $g("#gmShare").style.display=""; $g("#gmStart").textContent="↻ Restart";
+ }
+ function loop(t){
+   if(!run) return; raf=requestAnimationFrame(loop);
+   const dt=Math.min(50,t-last||16); last=t; if(paused) return;
+   speed=1+score/220; spawn-=dt;
+   if(spawn<=0){ spawn=Math.max(280,760-score*2.2);
+     const r=Math.random();
+     items.push({x:40+Math.random()*(W-80),y:-40,s:44+Math.random()*22,r:0,
+       v:(.16+Math.random()*.12)*speed,t:r<.08?"gold":r<.30?"bug":"blue"}); }
+   const cs=Math.min(130,W*.24), cy=H-cs-14;
+   items=items.filter(it=>{
+     it.y+=it.v*dt*2; it.r+=dt*.0012;
+     if(it.y>cy-10&&it.y<H&&Math.abs(it.x-px)<cs*.58){
+       if(it.t==="bug"){ lives--; hud(); if(lives<=0){ draw(); over(); } }
+       else{ score+=it.t==="gold"?50:10; hud(); }
+       return false;
+     }
+     if(it.y>H+50){ if(it.t==="blue"){ /* missed square: no life loss, bugs are the danger */ } return false; }
+     return true;
+   });
+   draw();
+ }
+ function start(){ size(); score=0; lives=3; items=[]; speed=1; spawn=0; paused=false; run=true; last=0;
+   $g("#gmOver").textContent="Drag Novelp99 · catch 🟦 · avoid 🐛"; $g("#gmShare").style.display="none";
+   $g("#gmStart").textContent="↻ Restart"; hud(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+ function move(clientX){ const r=cv.getBoundingClientRect(); px=Math.max(40,Math.min(W-40,(clientX-r.left)/r.width*W)); if(!run) draw(); }
+ cv.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType==="touch") move(e.clientX); });
+ cv.addEventListener("pointerdown",e=>move(e.clientX));
+ document.addEventListener("keydown",e=>{ if(!modal.classList.contains("open"))return;
+   if(e.key==="ArrowLeft") px=Math.max(40,px-46); if(e.key==="ArrowRight") px=Math.min(W-40,px+46);
+   if(e.key==="Escape") close(); });
+ function close(){ modal.classList.remove("open"); run=false; cancelAnimationFrame(raf); }
+ menu.querySelector("#menuGame").onclick=()=>{ menu.classList.remove("open"); modal.classList.add("open"); size(); hud(); draw(); };
+ $g("#gmStart").onclick=start;
+ $g("#gmPause").onclick=e=>{ paused=!paused; e.target.textContent=paused?"Resume":"Pause"; };
+ $g("#gmClose").onclick=close;
+ $g("#gmShare").onclick=()=>copyText("I scored "+score+" in Base Square Catcher 🟦🎮 Play on Base Orbit 3D: https://habib54y.github.io/base-orbit-3d/ Built by @Novelp99","Score copied — share it!");
+ hud();
 })();
 </script>
 </body>
