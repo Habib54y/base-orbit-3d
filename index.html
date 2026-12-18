@@ -1364,24 +1364,24 @@ async function resolveInput(raw){
 const HISTORY_CAP=10000;        /* transactions; disclosed on the page */
 const TRANSFER_CAP=20000;       /* per transfer stream; disclosed too */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function bsJSON(url,ms){
-  let last=null;
-  for(let attempt=0;attempt<3;attempt++){
+async function bsJSON(url,ms,tries){
+  let last=null; tries=tries||2; /* at most ONE retry — never hang the UI */
+  for(let attempt=0;attempt<tries;attempt++){
     try{
-      const r=await fetchTO(url,{headers:{"Accept":"application/json"}},ms||25000);
-      if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(1200*(attempt+1)); continue; }
+      const r=await fetchTO(url,{headers:{"Accept":"application/json"}},ms||9000);
+      if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(700); continue; }
       if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
       return await r.json();
-    }catch(e){ last=e; if(attempt<2) await sleep(300*(attempt+1)); }
+    }catch(e){ last=e; if(e&&/HTTP 4/.test(e.message||"")) break; }
   }
   throw last||new Error("indexer unreachable");
 }
-const bsGet=path=>bsJSON(BLOCKSCOUT+path,15000);
+const bsGet=path=>bsJSON(BLOCKSCOUT+path,8000,1);
 const low=s=>String(s||"").toLowerCase();
 function normTxV1(t){
   return {hash:low(t.hash),from:low(t.from),to:t.to?low(t.to):null,toName:null,
     value:String(t.value||"0"),time:(Number(t.timeStamp)||0)*1000,
-    gasUsed:numOrNull(t.gasUsed)||0,method:null,
+    gasUsed:numOrNull(t.gasUsed)||0,method:null,block:numOrNull(t.blockNumber),
     selector:t.methodId&&t.methodId!=="0x"?low(t.methodId.startsWith("0x")?t.methodId:"0x"+t.methodId):null,
     failed:t.isError==="1"||t.txreceipt_status==="0"};
 }
@@ -1407,21 +1407,21 @@ async function pool(items,limit,fn){
     while(i<items.length){ const k=i++; await fn(items[k],k); }
   }));
 }
-function legacyPage(address,action,page,offset){
+function legacyPage(address,action,page,offset,ms,tries){
   return bsJSON("https://base.blockscout.com/api?module=account&action="+action
-    +"&address="+encodeURIComponent(address)+"&page="+page+"&offset="+offset+"&sort=desc",30000)
+    +"&address="+encodeURIComponent(address)+"&page="+page+"&offset="+offset+"&sort=desc",ms||12000,tries)
     .then(j=>Array.isArray(j.result)?j.result:[]);
 }
 async function fetchTxList(address,progress){
   try{
-    const rows=await legacyPage(address,"txlist",1,HISTORY_CAP);
+    const rows=await legacyPage(address,"txlist",1,HISTORY_CAP,20000,2);
     progress("txs",rows.length);
     return {txs:rows.map(normTxV1),capped:rows.length>=HISTORY_CAP};
   }catch(e){
     const txs=[]; let params={items_count:"100"},capped=false;
     while(txs.length<HISTORY_CAP){
       const j=await bsJSON(BLOCKSCOUT+"/addresses/"+encodeURIComponent(address)
-        +"/transactions?"+new URLSearchParams(params).toString(),25000);
+        +"/transactions?"+new URLSearchParams(params).toString(),9000,1);
       (j.items||[]).forEach(t=>txs.push(normTxV2(t)));
       progress("txs",txs.length);
       if(!j.next_page_params) break;
@@ -1431,18 +1431,33 @@ async function fetchTxList(address,progress){
     return {txs:txs.slice(0,HISTORY_CAP),capped:capped};
   }
 }
-async function fetchErc20(address,progress,topBlock){
-  const enc=encodeURIComponent(address), W=2500000;
-  const top=(topBlock&&topBlock>0)?topBlock:80000000, windows=[];
-  for(let hi=top;hi>0;hi-=W) windows.push([Math.max(0,hi-W),hi]);
+function normErcV1(x){ return {hash:low(x.hash),from:low(x.from),to:low(x.to),
+  token:low(x.contractAddress),
+  method:x.functionName?String(x.functionName).split("(")[0]:null,
+  selector:x.methodId&&x.methodId!=="0x"?low(String(x.methodId).startsWith("0x")?x.methodId:"0x"+x.methodId):null}; }
+async function fetchErc20(address,progress,range){
+  /* 1) ONE legacy request for the whole ERC-20 history */
+  if(!range||range==="legacy") try{
+    const rows=await legacyPage(address,"tokentx",1,10000,9000,1);
+    if(rows.length){ progress("transfers",rows.length);
+      return {rows:rows.map(normErcV1).slice(0,TRANSFER_CAP),capped:rows.length>=10000}; }
+    if(range&&range.empty) return {rows:[],capped:false};
+  }catch(e){ if(range==="legacy") return null; }
+  if(range==="legacy") return null;
+  /* 2) v2, but ONLY the wallet's own block range in 8 parallel windows
+        (was 29 windows over the whole chain + 3 retries each = the minute) */
+  const enc=encodeURIComponent(address);
+  const lo0=(range&&range.lo)||0, hi0=(range&&range.hi)||80000000;
+  const N=8, W=Math.max(1,Math.ceil((hi0-lo0)/N)), windows=[];
+  for(let i=0;i<N;i++){ const lo=lo0+i*W, hi=Math.min(hi0,lo+W); if(hi>lo) windows.push([lo,hi]); }
   const out=[]; let failed=0;
-  await pool(windows,12,async win=>{
+  await pool(windows,8,async win=>{
     const lo=win[0],hi=win[1];
     let params={type:"ERC-20",items_count:"100",block_number:String(hi),index:"999999"};
     try{
       while(true){
         const j=await bsJSON(BLOCKSCOUT+"/addresses/"+enc
-          +"/token-transfers?"+new URLSearchParams(params).toString(),25000);
+          +"/token-transfers?"+new URLSearchParams(params).toString(),8000,1);
         const items=j.items||[];
         items.forEach(x=>{ if(x.block_number>lo&&x.block_number<=hi) out.push({
           hash:low(x.transaction_hash),from:low(partyHash(x.from)),to:low(partyHash(x.to)),
@@ -1465,13 +1480,14 @@ async function fetchLegacy(address,action,progress,key,offset){
   offset=offset||1000;
   const rows=[]; let incomplete=false;
   let first;
-  try{ first=await legacyPage(address,action,1,offset); }
-  catch(e){ return {rows:rows,incomplete:true}; }
+  try{ first=await legacyPage(address,action,1,offset,9000,1); }
+  catch(e){ if(offset>1000) return fetchLegacy(address,action,progress,key,1000);
+    return {rows:rows,incomplete:true}; }
   rows.push.apply(rows,first); if(key) progress(key,rows.length);
   let next=2, done=first.length<offset;
   while(!done&&rows.length<TRANSFER_CAP){
     const pages=[next,next+1,next+2,next+3]; next+=4;
-    const res=await Promise.allSettled(pages.map(pg=>legacyPage(address,action,pg,offset)));
+    const res=await Promise.allSettled(pages.map(pg=>legacyPage(address,action,pg,offset,9000,1)));
     for(const r of res){
       if(r.status!=="fulfilled"){ incomplete=true; done=true; continue; }
       rows.push.apply(rows,r.value);
@@ -1482,44 +1498,20 @@ async function fetchLegacy(address,action,progress,key,offset){
   if(rows.length>=TRANSFER_CAP) incomplete=true;
   return {rows:rows.slice(0,TRANSFER_CAP),incomplete:incomplete};
 }
-async function fetchHistory(address,onProgress,topBlock){
-  const enc=encodeURIComponent(address);
-  const counts={txs:0,transfers:0,nfts:0};
-  const progress=(k,n)=>{ counts[k]=n; if(onProgress) onProgress(counts); };
-  const [infoR,tokR,txR,ercR,intR,nftR,nft1155R]=await Promise.allSettled([
-    bsGet("/addresses/"+enc),
-    bsGet("/addresses/"+enc+"/token-balances"),
-    fetchTxList(address,progress),
-    fetchErc20(address,progress,topBlock),
-    fetchLegacy(address,"txlistinternal",progress,null,10000),
-    fetchLegacy(address,"tokennfttx",progress,"nfts",1000),
-    fetchLegacy(address,"token1155tx",progress,null,1000)
-  ]);
-  const val=r=>r.status==="fulfilled"?r.value:null;
-  const tx=val(txR);
-  if(!tx) throw new Error("indexer unreachable");
-  const erc=val(ercR),internal=val(intR)||{rows:[],incomplete:true};
-  const nft721=val(nftR)||{rows:[],incomplete:true};
-  const nft1155=val(nft1155R)||{rows:[],incomplete:true};
-  const normNft=x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
-    token:low(x.contractAddress),
-    method:x.functionName?String(x.functionName).split("(")[0]:null,
-    selector:x.methodId?low(String(x.methodId).startsWith("0x")?x.methodId:"0x"+x.methodId):null});
-  return {info:val(infoR),
-    tokenBalances:Array.isArray(val(tokR))?val(tokR):null,
-    txs:tx.txs,capped:tx.capped,
-    erc20:erc?erc.rows:[],erc20Capped:erc?erc.capped:true,erc20Failed:!erc,
-    internal:internal.rows.map(x=>({hash:low(x.transactionHash),from:low(x.from),
-      to:low(x.to),value:String(x.value||"0"),failed:x.isError==="1"})),
-    internalIncomplete:internal.incomplete,
-    nfts:nft721.rows.map(normNft).concat(nft1155.rows.map(normNft)),
-    nftIncomplete:nft721.incomplete||nft1155.incomplete};
-}
-
-async function fetchWallet(address,onProgress){
+/* ---- SPEED v2 (2026-12-19): PROGRESSIVE RENDER, <=5 core requests ----
+   Phone report: ~1 minute. Causes: 29 ERC-20 windows over the whole
+   chain, NFT/internal/info/names all BLOCKING render, 3 retries x 25s.
+   Now: RPC + txlist + tokentx + internal + balances fired together
+   (5 requests); render RPC basics <1s, core cards the moment txlist
+   lands, refine swaps when token flows land; NFT/info/names in the
+   background, never blocking. One retry max, hard timeouts. */
+async function fetchWallet(address,onProgress,onStage){
   const cacheKey="baseOrbitScan:"+address.toLowerCase();
   try{ const c=JSON.parse(sessionStorage.getItem(cacheKey)||"null");
     if(c&&Date.now()-c.t<600000&&c.data&&c.data.hist) return c.data; }catch(e){}
+  const enc=encodeURIComponent(address);
+  const counts={txs:0,transfers:0,nfts:0};
+  const progress=(k,n)=>{ counts[k]=n; if(onProgress) onProgress(counts); };
   const padded=address.toLowerCase().replace(/^0x/,"").padStart(64,"0");
   const rpcReqs=[
     {method:"eth_getBalance",params:[address,"latest"]},
@@ -1527,35 +1519,68 @@ async function fetchWallet(address,onProgress){
     {method:"eth_blockNumber",params:[]}
   ].concat(VERIFIED_TOKENS.map(t=>({method:"eth_call",
     params:[{to:t.address,data:"0x70a08231"+padded},"latest"]})));
+  const data={address:address,eth:null,outgoing:null,block:null,verified:[],hist:null,rpcUrl:null,pending:true};
+  const stage=()=>{ if(onStage) try{ onStage(data); }catch(e){} };
 
-  /* RPC first (sub-second): basics on screen instantly, and its block
-     number sizes the parallel ERC-20 windows. History right after. */
-  const rpc=await rpcBatch(rpcReqs).catch(()=>null);
-  const topBlock=(rpc&&rpc.results[2])?parseInt(rpc.results[2],16):null;
-  if(onProgress&&rpc) onProgress({txs:0,transfers:0,nfts:0,rpc:true,
-    outgoing:rpc.results[1]?parseInt(rpc.results[1],16):null});
-  const hist=await fetchHistory(address,onProgress,topBlock).catch(()=>null);
-  if(!rpc&&!hist) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
+  /* fire EVERYTHING core at once — nothing waits for anything */
+  const rpcP=rpcBatch(rpcReqs).catch(()=>null);
+  const txP=fetchTxList(address,progress).catch(()=>null);
+  const intP=fetchLegacy(address,"txlistinternal",progress,null,10000).catch(()=>null);
+  const balP=bsGet("/addresses/"+enc+"/token-balances").catch(()=>null);
+  let range=null;
+  const ercP=fetchErc20(address,progress,"legacy").catch(()=>null);
 
-  let eth=null,outgoing=null,block=null,verified=[];
+  const rpc=await rpcP;
   if(rpc){
-    const r=rpc.results;
-    if(r[0]) eth=parseFloat(formatUnits(BigInt(r[0]),18));
-    if(r[1]) outgoing=parseInt(r[1],16);
-    if(r[2]) block=parseInt(r[2],16);
-    VERIFIED_TOKENS.forEach((t,i)=>{
-      const raw=r[3+i];
-      if(raw&&raw!=="0x"){
-        const amt=parseFloat(formatUnits(BigInt(raw),t.decimals));
-        if(amt>0) verified.push({symbol:t.symbol,name:t.name,amount:amt,address:t.address,verified:true});
-      }
-    });
+    const r=rpc.results; data.rpcUrl=rpc.url;
+    if(r[0]) data.eth=parseFloat(formatUnits(BigInt(r[0]),18));
+    if(r[1]) data.outgoing=parseInt(r[1],16);
+    if(r[2]) data.block=parseInt(r[2],16);
+    VERIFIED_TOKENS.forEach((t,i)=>{ const raw=r[3+i];
+      if(raw&&raw!=="0x"){ const amt=parseFloat(formatUnits(BigInt(raw),t.decimals));
+        if(amt>0) data.verified.push({symbol:t.symbol,name:t.name,amount:amt,address:t.address,verified:true}); } });
+    stage(); /* basics on screen, typically <1s */
   }
-  if(eth==null&&hist&&hist.info&&hist.info.coin_balance!=null)
-    eth=parseFloat(formatUnits(String(hist.info.coin_balance),18));
-  const data={address:address,eth:eth,outgoing:outgoing,block:block,verified:verified,
-          hist:hist,rpcUrl:rpc?rpc.url:null};
-  if(hist) try{ sessionStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),data:data})); }catch(e){}
+  const tx=await txP;
+  if(!rpc&&!tx) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
+  if(!tx){ data.pending=false; return data; } /* honest RPC-only */
+  const blocks=tx.txs.map(t=>t.block).filter(Boolean);
+  if(blocks.length) range={lo:Math.min.apply(null,blocks)-1,hi:Math.max.apply(null,blocks)};
+  data.hist={info:null,tokenBalances:null,txs:tx.txs,capped:tx.capped,
+    erc20:[],erc20Capped:false,erc20Failed:false,erc20Pending:true,
+    internal:[],internalIncomplete:false,nfts:[],nftIncomplete:false,nftPending:true};
+  stage(); /* CORE: score, txs, days, age, contracts, selector swaps */
+
+  const [erc,internal,bal]=await Promise.all([
+    ercP.then(v=>v||fetchErc20(address,progress,range||{lo:0,hi:data.block||80000000}).catch(()=>null)),
+    intP, balP]);
+  const h=data.hist;
+  h.erc20Pending=false;
+  if(erc){ h.erc20=erc.rows; h.erc20Capped=erc.capped; } else h.erc20Failed=true;
+  if(internal){ h.internal=internal.rows.map(x=>({hash:low(x.transactionHash),from:low(x.from),
+      to:low(x.to),value:String(x.value||"0"),failed:x.isError==="1"}));
+    h.internalIncomplete=internal.incomplete; } else h.internalIncomplete=true;
+  if(Array.isArray(bal)) h.tokenBalances=bal;
+  stage(); /* swaps refined with real token/ETH flows */
+
+  /* background only: NFTs + info — mints fill in, never block */
+  const normNft=x=>({hash:low(x.hash),from:low(x.from),to:low(x.to),
+    token:low(x.contractAddress),
+    method:x.functionName?String(x.functionName).split("(")[0]:null,
+    selector:x.methodId?low(String(x.methodId).startsWith("0x")?x.methodId:"0x"+x.methodId):null});
+  try{
+    const [n1,n2,info]=await Promise.all([
+      fetchLegacy(address,"tokennfttx",progress,"nfts",10000).catch(()=>null),
+      fetchLegacy(address,"token1155tx",progress,null,10000).catch(()=>null),
+      bsGet("/addresses/"+enc).catch(()=>null)]);
+    const a=n1||{rows:[],incomplete:true}, b=n2||{rows:[],incomplete:true};
+    h.nfts=a.rows.map(normNft).concat(b.rows.map(normNft));
+    h.nftIncomplete=a.incomplete||b.incomplete; h.info=info;
+  }catch(e){ h.nftIncomplete=true; }
+  h.nftPending=false; data.pending=false;
+  if(data.eth==null&&h.info&&h.info.coin_balance!=null)
+    data.eth=parseFloat(formatUnits(String(h.info.coin_balance),18));
+  try{ sessionStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),data:data})); }catch(e){}
   return data;
 }
 
@@ -1676,7 +1701,7 @@ function analyse(data){
     /* Derived from fetched rows only — Blockscout counters returned
        0 transactions for a 3,146-tx wallet when tested 2026-12-19. */
     out.totalTxs=h.txs.length||null;
-    out.tokenTransfers=h.erc20Failed?null:h.erc20.length+h.nfts.length;
+    out.tokenTransfers=(h.erc20Failed||h.erc20Pending)?null:h.erc20.length+h.nfts.length;
   }
   if(h&&h.txs.length){
     const days=new Set(),weeks=new Set(),months=new Set(),contracts=new Map();
@@ -1794,8 +1819,8 @@ function render(data,a,score,meta){
   $("#explorerLink").href="https://basescan.org/address/"+data.address;
   $("#tier").textContent=score.tier+(score.partial?" (partial)":"");
   $("#scoreMode").textContent=score.partial
-    ? "Partial score — history indexer unreachable, so this uses live RPC data only (outgoing txs, balance, verified tokens). Not comparable with a full score."
-    : (a.capped?"Safety cap: most recent 10,000 transactions analysed.":"Full history score — every transaction loaded.");
+    ? (data.pending?"Live RPC basics already here — full history loading…":"Partial score — history indexer unreachable, so this uses live RPC data only (outgoing txs, balance, verified tokens). Not comparable with a full score.")
+    : (data.pending?"Live scan — main numbers are real already, token flows and NFTs still updating…":a.capped?"Safety cap: most recent 10,000 transactions analysed.":"Full history score — every transaction loaded.");
   countUp($("#scoreNum"),score.total,0,"");
   requestAnimationFrame(()=>{ $("#ringFg").style.strokeDashoffset=String(596.9*(1-score.total/100)); });
 
@@ -1805,7 +1830,7 @@ function render(data,a,score,meta){
   setTimeout(()=>$$("#breakdown .bar i").forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+"%",i*110)),80);
 
   const noHist=!a.hasHistory||!a.sample;
-  const miss=noHist?"Indexer unreachable — not zero, just unknown":"";
+  const miss=noHist?(data.pending?"Loading history…":"Indexer unreachable — not zero, just unknown"):"";
   const sampleNote=a.capped?"Most recent 10,000 txs":"Full history";
   const acts=a.actions||{};
   const stats=[
@@ -1818,10 +1843,10 @@ function render(data,a,score,meta){
     {ic:"◑",num:a.activeMonths,l:"Active months",note:noHist?miss:sampleNote},
     {ic:"◎",num:a.ageDays,l:"Wallet age (days)",note:noHist?miss:(a.capped?"At least — 10,000 tx cap":"Since first transaction")},
     {ic:"⬡",num:a.uniqueContracts,l:"Unique contracts used",note:noHist?miss:sampleNote},
-    {ic:"⇋",num:acts.swaps,l:"Swaps detected",note:noHist?miss:("Token/ETH flows + swap methods · full history")},
+    {ic:"⇋",num:acts.swaps,l:"Swaps detected",note:noHist?miss:((data.hist&&data.hist.erc20Pending)?"Updating with token flows…":"Token/ETH flows + swap methods · full history")},
     {ic:"⛓",num:acts.bridges,l:"Bridges detected",note:noHist?miss:"Detected, see method"},
     {ic:"≈",num:acts.liquidity,l:"Liquidity actions",note:noHist?miss:"Detected, see method"},
-    {ic:"✦",num:acts.mints,l:"NFT mint transactions",note:noHist?miss:(a.nftIncomplete?"At least — indexer cut the NFT list":"NFTs born to this wallet")},
+    {ic:"✦",num:acts.mints,l:"NFT mint transactions",note:noHist?miss:((data.hist&&data.hist.nftPending)?"Loading NFTs in background…":a.nftIncomplete?"At least — indexer cut the NFT list":"NFTs born to this wallet")},
     {ic:"◔",text:fmtDate(a.first),l:"First transaction",note:noHist?miss:(a.capped?"Earliest loaded":"UTC")},
     {ic:"◕",text:fmtDate(a.last),l:"Last transaction",note:noHist?miss:"UTC"},
     {ic:"⛽",num:a.gasUsed,l:"Gas used",note:noHist?miss:"Summed from your outgoing txs"}
@@ -1856,7 +1881,8 @@ function render(data,a,score,meta){
 
   $$("#results .reveal").forEach((el,i)=>setTimeout(()=>el.classList.add("in"),60+i*55));
   bindTilt($("#results"));
-  if(score.total>=60){
+  if(meta.quiet){ /* intermediate stage */ }
+  else if(score.total>=60){
     document.body.classList.add("celebrating"); confettiRain(40);
     setTimeout(()=>document.body.classList.remove("celebrating"),4200);
     say(score.total+"! "+score.tier+"! Novelp99 is dancing for you.",6000);
@@ -1893,19 +1919,25 @@ async function runCheck(raw){
       resolved={type:"address",address:tx.from};
       say("Found your transaction! Now scanning the sender.");
     }
-    let lastProg=0;
-    const data=await fetchWallet(resolved.address,c=>{
-      const now=Date.now(); if(now-lastProg<250||seq!==checkSeq) return; lastProg=now;
-      setStatus("info",'<span class="spinner"></span><b>Loading full history…</b> '
-        +fmtNum(c.txs)+' transactions · '+fmtNum(c.transfers)+' token transfers'
-        +(c.nfts?' · '+fmtNum(c.nfts)+' NFT transfers':'')
-        +((c.rpc&&c.outgoing!=null)?"<br>Live RPC: "+fmtNum(c.outgoing)+" outgoing transactions — full history loading in parallel…":"<br>Full history in parallel — not a sample."));
-    });
+    const t0=Date.now(); let scrolled=false;
+    const elapsed=()=>((Date.now()-t0)/1000).toFixed(1)+"s";
+    const timer=setInterval(()=>{ if(seq===checkSeq&&!scrolled)
+      setStatus("info",'<span class="spinner"></span><b>Scanning… '+elapsed()+'</b> — main numbers first, details fill in.'); },500);
+    let data;
+    try{
+      data=await fetchWallet(resolved.address,null,d=>{
+        if(seq!==checkSeq) return;
+        const a0=analyse(d);
+        render(d,a0,computeScore(d,a0),{ens:resolved.ens||null,quiet:true});
+        if(!scrolled&&d.hist){ scrolled=true; clearInterval(timer);
+          setStatus("info",'<span class="spinner"></span><b>Main details in '+elapsed()+'</b> — token flows & NFTs updating in background…');
+          $("#results").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"}); }
+      });
+    }finally{ clearInterval(timer); }
     if(seq!==checkSeq) return;
     const a=analyse(data), score=computeScore(data,a);
-    await Promise.race([enrichContractNames(a),sleep(1200)]); /* names are nice, speed is nicer */
-    if(seq!==checkSeq) return;
     render(data,a,score,{ens:resolved.ens||null});
+    enrichContractNames(a).then(()=>{ if(seq===checkSeq) render(data,a,score,{ens:resolved.ens||null,quiet:true}); }).catch(()=>{});
     try{
       const u=new URL(location.href); u.searchParams.set("address",resolved.ens||data.address);
       history.replaceState(null,"",u.toString());
@@ -1914,7 +1946,7 @@ async function runCheck(raw){
     if(txNotice) notes.push(txNotice);
     if(!data.hist) notes.push("<b>History indexer unreachable.</b> Blockscout did not answer (it sometimes blocks or rate-limits), so this is a live RPC-only scan: balance, outgoing transactions and the three verified tokens are real, history is <b>unknown — not zero</b>, and the score is labelled partial. Re-check in a little while for the full orbit.");
     else{
-      notes.push("<b>Full history loaded:</b> "+fmtNum(a.sample)+" transactions"
+      notes.push("<b>Full history loaded in "+elapsed()+":</b> "+fmtNum(a.sample)+" transactions"
         +(a.tokenTransfers!=null?", "+fmtNum(a.tokenTransfers)+" token transfers":"")
         +" — every page the indexer would give, not a sample.");
       if(a.capped) notes.push("<b>Safety cap hit:</b> this wallet has more than 10,000 transactions, so the most recent 10,000 were analysed and counts describe those.");
