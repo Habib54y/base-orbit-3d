@@ -1372,7 +1372,7 @@ async function bsJSON(url,ms,tries){
       if(r.status===429){ last=new Error("indexer rate limit (429)"); await sleep(700); continue; }
       if(!r.ok) throw new Error("Blockscout HTTP "+r.status);
       return await r.json();
-    }catch(e){ last=e; if(e&&/HTTP 4/.test(e.message||"")) break; }
+    }catch(e){ last=e; if(e&&(e.name==="AbortError"||/HTTP 4/.test(e.message||""))) break; /* never retry a timeout */ await sleep(600); }
   }
   throw last||new Error("indexer unreachable");
 }
@@ -1414,7 +1414,7 @@ function legacyPage(address,action,page,offset,ms,tries){
 }
 async function fetchTxList(address,progress){
   try{
-    const rows=await legacyPage(address,"txlist",1,HISTORY_CAP,20000,2);
+    const rows=await legacyPage(address,"txlist",1,HISTORY_CAP,35000,3); /* 500s fail fast and retry; timeouts never do */
     progress("txs",rows.length);
     return {txs:rows.map(normTxV1),capped:rows.length>=HISTORY_CAP};
   }catch(e){
@@ -1522,13 +1522,18 @@ async function fetchWallet(address,onProgress,onStage){
   const data={address:address,eth:null,outgoing:null,block:null,verified:[],hist:null,rpcUrl:null,pending:true};
   const stage=()=>{ if(onStage) try{ onStage(data); }catch(e){} };
 
-  /* fire EVERYTHING core at once — nothing waits for anything */
+  /* SPEED v3 (2026-12-19, benchmarked): Blockscout is the ONLY free
+     keyless CORS Base indexer (Routescan: Base unsupported; Etherscan
+     V2: Base paid; Ankr/Covalent/Zerion/thirdweb/Alchemy demo/SQD/
+     HyperSync: key, 401/403/429, or chain-scan slow). Its server takes
+     seconds per heavy address query and 500s intermittently, and v2
+     made it WORSE by firing txlist+tokentx+internal+balances at once:
+     they queue against each other, then timeouts retried. Now heavy
+     queries NEVER compete: RPC+counters (light) -> txlist ALONE ->
+     token flows -> NFTs. Main numbers = one uncontended query. */
   const rpcP=rpcBatch(rpcReqs).catch(()=>null);
-  const txP=fetchTxList(address,progress).catch(()=>null);
-  const intP=fetchLegacy(address,"txlistinternal",progress,null,10000).catch(()=>null);
-  const balP=bsGet("/addresses/"+enc+"/token-balances").catch(()=>null);
+  const cntP=bsGet("/addresses/"+enc+"/counters").catch(()=>null);
   let range=null;
-  const ercP=fetchErc20(address,progress,"legacy").catch(()=>null);
 
   const rpc=await rpcP;
   if(rpc){
@@ -1541,7 +1546,10 @@ async function fetchWallet(address,onProgress,onStage){
         if(amt>0) data.verified.push({symbol:t.symbol,name:t.name,amount:amt,address:t.address,verified:true}); } });
     stage(); /* basics on screen, typically <1s */
   }
-  const tx=await txP;
+  cntP.then(cnt=>{ if(cnt&&Number(cnt.transactions_count)>0&&!data.hist){
+    data.counters={txs:Number(cnt.transactions_count),
+    transfers:Number(cnt.token_transfers_count)||null,gas:Number(cnt.gas_usage_count)||null}; stage(); } });
+  const tx=await fetchTxList(address,progress).catch(()=>null); /* alone, uncontended */
   if(!rpc&&!tx) throw new Error("Both the Base RPC endpoints and the Blockscout indexer are unreachable right now. That is a network problem, not your wallet — wait a moment and re-check.");
   if(!tx){ data.pending=false; return data; } /* honest RPC-only */
   const blocks=tx.txs.map(t=>t.block).filter(Boolean);
@@ -1551,9 +1559,11 @@ async function fetchWallet(address,onProgress,onStage){
     internal:[],internalIncomplete:false,nfts:[],nftIncomplete:false,nftPending:true};
   stage(); /* CORE: score, txs, days, age, contracts, selector swaps */
 
-  const [erc,internal,bal]=await Promise.all([
-    ercP.then(v=>v||fetchErc20(address,progress,range||{lo:0,hi:data.block||80000000}).catch(()=>null)),
-    intP, balP]);
+  const erc=await fetchErc20(address,progress,"legacy").catch(()=>null)
+    .then(v=>v||fetchErc20(address,progress,range||{lo:0,hi:data.block||80000000}).catch(()=>null));
+  const [internal,bal]=await Promise.all([
+    fetchLegacy(address,"txlistinternal",progress,null,10000).catch(()=>null),
+    bsGet("/addresses/"+enc+"/token-balances").catch(()=>null)]);
   const h=data.hist;
   h.erc20Pending=false;
   if(erc){ h.erc20=erc.rows; h.erc20Capped=erc.capped; } else h.erc20Failed=true;
@@ -1835,9 +1845,9 @@ function render(data,a,score,meta){
   const acts=a.actions||{};
   const stats=[
     {ic:"Ξ",num:data.eth,dec:data.eth!=null&&data.eth<1?6:4,l:"ETH balance",note:data.rpcUrl?"Live from Base RPC":"From indexer"},
-    {ic:"↕",num:a.totalTxs,l:"Total transactions",note:noHist?miss:"Loaded in full, in + out"},
+    {ic:"↕",num:(a.totalTxs!=null?a.totalTxs:(data.counters?data.counters.txs:null)),l:"Total transactions",note:noHist?(data.counters?"Indexer total — history loading…":miss):"Loaded in full, in + out"},
     {ic:"↗",num:data.outgoing,l:"Outgoing transactions",note:"Account nonce, live RPC"},
-    {ic:"⇄",num:a.tokenTransfers,l:"Token transfers",note:noHist?miss:""},
+    {ic:"⇄",num:(a.tokenTransfers!=null?a.tokenTransfers:(data.counters?data.counters.transfers:null)),l:"Token transfers",note:noHist?miss:""},
     {ic:"☀",num:a.activeDays,l:"Active days",note:noHist?miss:sampleNote},
     {ic:"◐",num:a.activeWeeks,l:"Active weeks",note:noHist?miss:sampleNote},
     {ic:"◑",num:a.activeMonths,l:"Active months",note:noHist?miss:sampleNote},
