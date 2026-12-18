@@ -332,7 +332,7 @@ footer a{font-weight:900;text-decoration:none}
 .novel-char.mj .nc-spot{opacity:1}
 .novel-char.mj .nc-floor{background:radial-gradient(ellipse,rgba(120,220,255,.95),rgba(0,0,255,.4) 55%,transparent 75%)}
 .novel-char.mj .nc-tap{opacity:0}
-.novel-char.mj img{animation:mjDance 10s cubic-bezier(.4,0,.2,1) 1}
+.novel-char.mj .nc-base{opacity:0}
 @keyframes mjDance{
  0%{transform:none}
  4%{transform:translateY(-6px) rotate(-4deg)}                 /* hat-tip tilt */
@@ -381,9 +381,79 @@ footer a{font-weight:900;text-decoration:none}
   .splash-note{margin-top:8px}
 }
 </style>
+
+<style>
+/* ===== ORBIT ARENA upgrade: premium, readable, calm ===== */
+body{background-image:radial-gradient(800px 520px at 82% 0%,rgba(0,0,255,.5),transparent 62%),radial-gradient(600px 420px at 0% 34%,rgba(124,92,255,.22),transparent 60%),linear-gradient(180deg,#070732,#04041a 42%,#050520)}
+h1{letter-spacing:-.045em}
+.hero-stage{padding:8px 4px 0}
+.stage-row{position:relative;min-height:390px;align-items:flex-end;isolation:isolate;border-radius:34px;overflow:visible;
+ background:radial-gradient(ellipse 72% 46% at 50% 88%,rgba(0,120,255,.5),transparent 68%),radial-gradient(circle at 50% 38%,rgba(40,70,255,.38),rgba(6,8,48,.88) 68%);
+ border:1.5px solid rgba(130,200,255,.5);box-shadow:0 30px 70px rgba(0,0,25,.65),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -30px 60px rgba(0,0,255,.25)}
+.stage-row::before{content:"";position:absolute;left:8%;right:8%;bottom:34px;height:74px;border-radius:50%;z-index:0;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 12px,rgba(90,200,255,.55) 13px 14px,transparent 15px 26px);
+ transform:rotateX(62deg);filter:drop-shadow(0 0 12px rgba(0,160,255,.8));animation:arenaPulse 3.4s ease-in-out infinite}
+.stage-row::after{content:"NOVELP99 LIVE";position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:950;letter-spacing:.38em;color:#8fe8ff;text-shadow:0 0 14px #00aaff;white-space:nowrap}
+@keyframes arenaPulse{0%,100%{opacity:.65}50%{opacity:1}}
+.stage-row>[data-coin]{position:absolute;left:2%;top:34px;z-index:1;opacity:.96}
+.stage-row .coin-scene.big{width:150px;height:150px}
+.hero-stage .mascot-box{z-index:2;margin:0 auto}
+.hero-stage .novel-char{height:360px;aspect-ratio:585/816}
+.hero-stage .novel-char .nc-base{width:42%;margin:0 auto}
+.novel-char .nc-dance{position:absolute;animation:none;margin:0;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;z-index:3;pointer-events:none;
+ filter:drop-shadow(0 0 18px rgba(0,150,255,.85)) drop-shadow(0 16px 18px rgba(0,0,0,.55));
+ transition:opacity .16s ease,transform .38s cubic-bezier(.16,1.25,.3,1)}
+.novel-char.dancing .nc-dance{opacity:1}.novel-char.dancing .nc-base{opacity:0}
+.novel-char .nc-base{transition:opacity .16s}
+.nc-rings{display:none}
+.hero-stage .bubble{position:relative;z-index:4;margin:-2px auto 14px;max-width:300px}
+.orbit-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}
+.dock-card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;color:#fff;cursor:pointer;
+ font:inherit;padding:16px 8px 13px;border-radius:22px;border:1.5px solid rgba(140,200,255,.5);
+ background:linear-gradient(160deg,#18246e,#090f3d 65%);box-shadow:0 16px 36px rgba(0,0,20,.5),inset 0 1px 0 rgba(255,255,255,.3);
+ transition:transform .25s cubic-bezier(.16,1.3,.3,1),border-color .25s}
+.dock-card:hover{transform:translateY(-4px);border-color:#38e1ff}
+.dock-card span{font-size:26px;line-height:1}.dock-card b{font-size:15px}.dock-card small{color:#b9d4ff;font-size:11.5px;font-weight:700}
+.dock-card.hot{background:linear-gradient(150deg,#2b4bff,#0000c8 70%)}
+.dock-card.tg{background:linear-gradient(150deg,#0099dd,#0055aa 70%)}
+.card,.stat,.link-card{border-radius:26px}
+.stat{position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:18px;right:18px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#38e1ff,#7c5cff,transparent)}
+.search-card{box-shadow:0 26px 64px rgba(0,0,30,.6),0 0 0 1px rgba(56,225,255,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+.sec-title{background:linear-gradient(92deg,#fff,#9fc6ff 55%,#38e1ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:640px){.orbit-dock{grid-template-columns:repeat(2,1fr)}
+ .stage-row{min-height:380px}.hero-stage .novel-char{height:340px}
+ .stage-row .coin-scene.big{width:112px;height:112px}.stage-row>[data-coin]{left:0;top:42px}
+ .hero-stage .bubble{max-width:290px}}
+@media(prefers-reduced-motion:reduce){.stage-row::before{animation:none}}
+</style>
+
+<style>
+/* DJ corner lights: beams sweep, page never shakes, text stays on top */
+#djLights{position:fixed;inset:0;z-index:61;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+#djLights i{position:absolute;width:46vmax;height:46vmax;opacity:.5;filter:blur(6px);
+ clip-path:polygon(50% 50%,38% 0,62% 0);transform-origin:50% 50%}
+#djLights i:nth-child(1){top:-23vmax;left:-23vmax;background:linear-gradient(0deg,rgba(0,200,255,.95),transparent 72%);animation:beamA 5.2s ease-in-out infinite alternate}
+#djLights i:nth-child(2){top:-23vmax;right:-23vmax;background:linear-gradient(0deg,rgba(255,0,190,.9),transparent 72%);animation:beamB 6.1s ease-in-out infinite alternate}
+#djLights i:nth-child(3){bottom:-23vmax;left:-23vmax;background:linear-gradient(0deg,rgba(130,70,255,.9),transparent 72%);animation:beamC 5.7s ease-in-out infinite alternate}
+#djLights i:nth-child(4){bottom:-23vmax;right:-23vmax;background:linear-gradient(0deg,rgba(0,255,190,.85),transparent 72%);animation:beamD 6.6s ease-in-out infinite alternate}
+#djLights b{position:absolute;width:18px;height:18px;border-radius:50%;animation:djBlink 1.875s ease-in-out infinite}
+#djLights b:nth-child(5){top:10px;left:10px;background:#00d5ff;box-shadow:0 0 34px 14px rgba(0,200,255,.85)}
+#djLights b:nth-child(6){top:10px;right:10px;background:#ff2fc4;box-shadow:0 0 34px 14px rgba(255,0,190,.8);animation-delay:.47s}
+#djLights b:nth-child(7){bottom:10px;left:10px;background:#8a5cff;box-shadow:0 0 34px 14px rgba(130,70,255,.85);animation-delay:.94s}
+#djLights b:nth-child(8){bottom:10px;right:10px;background:#00ffbe;box-shadow:0 0 34px 14px rgba(0,255,190,.75);animation-delay:1.4s}
+@keyframes beamA{from{transform:rotate(112deg);opacity:.45}50%{opacity:.85}to{transform:rotate(158deg);opacity:.34}}
+@keyframes beamB{from{transform:rotate(-158deg);opacity:.5}50%{opacity:.85}to{transform:rotate(-112deg);opacity:.28}}
+@keyframes beamC{from{transform:rotate(22deg);opacity:.26}50%{opacity:.52}to{transform:rotate(68deg);opacity:.3}}
+@keyframes beamD{from{transform:rotate(-68deg);opacity:.3}50%{opacity:.5}to{transform:rotate(-22deg);opacity:.26}}
+@keyframes djBlink{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+body.music-on #djLights i{filter:blur(4px) saturate(1.5)}
+@media(prefers-reduced-motion:reduce){#djLights{display:none}}
+</style>
 </head>
 <body class="locked">
 <canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div id="djLights" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
 <div class="nebula n1"></div><div class="nebula n2"></div>
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 <style>
@@ -577,6 +647,13 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
     </div>
   </section>
 
+  <nav class="orbit-dock" aria-label="Base Orbit">
+    <button type="button" id="menuGame" class="dock-card hot"><span>🎮</span><b>Play Game</b><small>Square Catcher</small></button>
+    <a class="dock-card tg" href="https://t.me/Airdroptechbd" target="_blank" rel="noopener"><span>✈️</span><b>TG Channel</b><small>@Airdroptechbd</small></a>
+    <a class="dock-card" href="mailto:khannovel37@gmail.com?subject=Base%20Orbit%203D%20feedback"><span>✉️</span><b>Feedback</b><small>Mail Novelp99</small></a>
+    <a class="dock-card" href="https://github.com/Habib54y/base-orbit-3d" target="_blank" rel="noopener"><span>💻</span><b>GitHub</b><small>Open source</small></a>
+  </nav>
+
   <section class="card glass search-card" id="searchCard">
     <h2>Scan a wallet</h2>
     <p class="sub">Address, ENS name, a Basescan / Blockscout link, or even a transaction hash — Orbital figures it out. Read-only public data only; never paste a private key or seed phrase anywhere, including here.</p>
@@ -728,7 +805,7 @@ function coinHTML(big){
 }
 function mascotSVG(){
  return '<div class="mascot novel-char" role="button" tabindex="0" aria-label="Novelp99 character — tap to dance">'
-  +'<div class="nc-spot"></div><img src="novelp99-character.png" alt="Novelp99" width="428" height="1200">'
+  +'<div class="nc-spot"></div><img class="nc-base" src="novelp99-character.png" alt="Novelp99" width="428" height="1200"><img class="nc-dance" alt="" aria-hidden="true">'
   +'<div class="nc-floor"></div><span class="nc-tap">Tap me \uD83D\uDD7A</span></div>';
 }
 $$("[data-coin]").forEach(el=>el.innerHTML=coinHTML(el.dataset.coin==="big"));
@@ -2318,21 +2395,9 @@ $("#downloadCard").addEventListener("click",drawShareCard);
  panel.querySelector("#chSend").onclick=()=>ask();
  input.addEventListener("keydown",e=>{ if(e.key==="Enter") ask(); });
 })();
-/* ---------- 3-dot menu + Base Square Catcher game ---------- */
+/* ---------- Base Square Catcher game ---------- */
 (function(){
  const css=document.createElement("style"); css.textContent=`
- #dotBtn{position:fixed;top:14px;right:14px;z-index:9998;width:46px;height:46px;border-radius:50%;border:1px solid rgba(130,200,255,.8);
-  background:rgba(4,12,60,.88);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 18px rgba(0,100,255,.6)}
- #dotMenu{position:fixed;top:68px;right:12px;z-index:9999;width:min(300px,calc(100vw - 24px));background:#050b2e;color:#fff;
-  border:1px solid rgba(110,190,255,.65);border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.65);
-  opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:.22s;transform-origin:top right}
- #dotMenu.open{opacity:1;transform:none;pointer-events:auto}
- #dotMenu a,#dotMenu button{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#fff;
-  text-decoration:none;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;box-sizing:border-box}
- #dotMenu a:hover,#dotMenu button:hover{background:#0d1c5c}
- #dotMenu small{display:block;color:#9fc9ff;font-size:11.5px;font-weight:600}
- #dotMenu .tg{background:linear-gradient(90deg,#0055ff,#0099ff);margin-bottom:4px}
- #dotMenu .tg small{color:#d8efff}
  #gameModal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(1,3,24,.92);padding:12px}
  #gameModal.open{display:flex}
  .gm-box{background:#050b2e;border:1px solid rgba(110,190,255,.7);border-radius:20px;padding:14px;width:min(430px,100%);color:#fff;text-align:center;box-shadow:0 0 40px rgba(0,100,255,.5)}
@@ -2343,23 +2408,6 @@ $("#downloadCard").addEventListener("click",drawShareCard);
  .gm-row button.alt{background:#0d1c5c;border:1px solid rgba(110,190,255,.6)}
  #gmOver{font-weight:800;color:#7fd0ff;min-height:20px;margin-top:6px}`;
  document.head.appendChild(css);
- const mail="mailto:khannovel37@gmail.com?subject="+encodeURIComponent("Base Orbit 3D feedback")
-  +"&body="+encodeURIComponent("Hi Novelp99,\n\nMy feedback for Base Orbit 3D:\n\n\nMy wallet (optional):\n\nThanks!");
- const btn=document.createElement("button"); btn.id="dotBtn"; btn.type="button"; btn.textContent="⋮"; btn.setAttribute("aria-label","Menu");
- const menu=document.createElement("div"); menu.id="dotMenu";
- menu.innerHTML=
-  '<a class="tg" href="https://t.me/Airdroptechbd" target="_blank" rel="noopener"><span>✈️</span><span>Join TG Channel<small>@Airdroptechbd · airdrops & crypto updates</small></span></a>'
- +'<button type="button" id="menuGame"><span>🎮</span><span>Game<small>Base Square Catcher</small></span></button>'
- +'<a href="'+mail+'"><span>✉️</span><span>Share your feedback<small>khannovel37@gmail.com</small></span></a>'
- +'<a href="https://x.com/Novelp99" target="_blank" rel="noopener"><span>𝕏</span><span>@Novelp99 on X<small>builder</small></span></a>'
- +'<a href="https://x.com/base" target="_blank" rel="noopener"><span>🟦</span><span>Base on X<small>@base · official</small></span></a>'
- +'<a href="https://basescan.org" target="_blank" rel="noopener"><span>🔎</span><span>Basescan<small>Base mainnet explorer</small></span></a>'
- +'<a href="https://www.base.org" target="_blank" rel="noopener"><span>🌐</span><span>base.org<small>official website</small></span></a>'
- +'<a href="https://github.com/Habib54y/base-orbit-3d" target="_blank" rel="noopener"><span>💻</span><span>GitHub repo<small>open source</small></span></a>';
- document.body.append(btn,menu);
- btn.onclick=e=>{ e.stopPropagation(); menu.classList.toggle("open"); };
- document.addEventListener("click",e=>{ if(!menu.contains(e.target)) menu.classList.remove("open"); });
-
  /* game */
  const modal=document.createElement("div"); modal.id="gameModal";
  modal.innerHTML='<div class="gm-box"><h3>🟦 Base Square Catcher</h3>'
@@ -2428,12 +2476,39 @@ $("#downloadCard").addEventListener("click",drawShareCard);
    if(e.key==="ArrowLeft") px=Math.max(40,px-46); if(e.key==="ArrowRight") px=Math.min(W-40,px+46);
    if(e.key==="Escape") close(); });
  function close(){ modal.classList.remove("open"); run=false; cancelAnimationFrame(raf); }
- menu.querySelector("#menuGame").onclick=()=>{ menu.classList.remove("open"); modal.classList.add("open"); size(); hud(); draw(); };
+ document.querySelector("#menuGame").onclick=()=>{ modal.classList.add("open"); size(); hud(); draw(); };
  $g("#gmStart").onclick=start;
  $g("#gmPause").onclick=e=>{ paused=!paused; e.target.textContent=paused?"Resume":"Pause"; };
  $g("#gmClose").onclick=close;
  $g("#gmShare").onclick=()=>copyText("I scored "+score+" in Base Square Catcher 🟦🎮 Play on Base Orbit 3D: https://habib54y.github.io/base-orbit-3d/ Built by @Novelp99","Score copied — share it!");
  hud();
+})();
+</script>
+
+<script>
+/* Real limb dance: 8 generated full-body poses of Novelp99, frame by frame */
+(function(){
+ const frames=[1,2,3,4,5,6,7,8].map(n=>"dance-"+n+".webp");
+ addEventListener("load",()=>setTimeout(()=>frames.forEach(f=>{const i=new Image();i.src=f;}),600));
+ const seq=[[6,0,0],[1,0,-10],[2,-16,0],[3,22,2],[3,44,0],[4,20,6],[5,-8,-14],[6,0,-6],[2,18,0],[1,0,-12],[5,10,-16],[3,-34,2],[4,-12,6],[6,0,-8],[7,0,4],[7,0,4],[8,0,-8],[8,0,0]];
+ function hero(){return document.querySelector(".hero-stage .novel-char")}
+ let timer=0,idle=0;
+ function show(c,pose,x,y){const d=c.querySelector(".nc-dance");d.src=frames[pose-1];
+   d.style.transform="translate("+x+"px,"+y+"px)";c.classList.add("dancing");}
+ function dance(c){
+   clearInterval(timer);clearInterval(idle);let i=0,loops=0;
+   const step=()=>{const [p,x,y]=seq[i%seq.length];show(c,p,x,y);i++;
+     if(i>=seq.length*2){clearInterval(timer);show(c,8,0,0);
+       setTimeout(()=>{c.classList.remove("dancing","mj");startIdle(c)},900);}};
+   step();timer=setInterval(step,400);
+ }
+ function startIdle(c){ if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   clearInterval(idle);let i=0;const poses=[[6,0,-4],[3,10,2],[6,0,-4],[2,-8,0]];
+   idle=setInterval(()=>{if(!document.body.classList.contains("entered")||document.hidden)return;
+     const [p,x,y]=poses[i++%poses.length];show(c,p,x,y);},1100);
+ }
+ document.addEventListener("pointerdown",e=>{const c=e.target.closest(".hero-stage .novel-char");if(c)dance(c);},{passive:true});
+ const c=hero(); if(c) startIdle(c);
 })();
 </script>
 </body>
