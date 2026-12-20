@@ -1,5 +1,9 @@
 # Base Orbit 3D 🟦
 
+**Live: https://habib54y.github.io/base-orbit-3d/**
+
+![Base Orbit 3D](og-thumbnail.jpg)
+
 **Based On Base 🟦** — built by [@Novelp99](https://x.com/Novelp99)
 
 A read-only, 3D, music-driven **Base mainnet (chain 8453) wallet activity tracker**.
@@ -39,26 +43,23 @@ You get:
 - **X-post bar at the very top of the site:** Novelp99 · @Novelp99 — *Based On Base 🟦*
   (clicks through to X).
 - **Readable first, 3D second:** dark near-solid background, the galaxy only a faint whisper behind the hero (never behind text), opaque cards, white/near-white text, big clear numbers, slow parallax, barely-there card tilt. Cards stay stable to read on a phone.
-  and wireframe cubes, mouse/touch parallax, glassmorphism cards with 3D tilt.
 - **No click sounds at all.** Clicks only make things move: ripple waves, particle
   bursts, 3D flips, glow pulses, card bounces, confetti, coin spin-bursts, mascot jumps.
 - Confetti on high scores, count-ups, staggered reveals, `prefers-reduced-motion` respected.
 
-## The song (Bollywood DJ, with voice)
+## The song
 
-`song.mp3` — an original 75-second English Bollywood-DJ song about Base at 128 BPM:
-dhol-style percussion, tumbi-style riff, kick, bass, builds and drops, with a voice
-chanting the hook over the beat. **No lyrics on screen anywhere**: the song is only
-heard. It starts on the TAP TO ENTER tap, loops, and the equalizer reacts to the real
-audio; Orbital dances gently. **The screen never shakes or pulses.** If the song file
-cannot load, a synthesized WebAudio DJ set takes over as fallback. No copyrighted
-audio, no click sounds. Play/pause and mute toggles included.
+The builder's own song (`we-own-the-night.mp3`) starts on the TAP TO ENTER tap
+(browsers block autoplay) and loops, with a mute toggle. **No lyrics on screen,
+no click sounds, no synthesized fallback track** — if the file cannot load, the
+site simply stays silent. The screen never shakes.
 
 ## Data sources & fallback (re-verified live 2026-12-19)
 
 | Data | Source |
 | --- | --- |
 | ETH balance, outgoing tx count (nonce), latest block, tx-hash lookup, verified-token balances | Public Base RPC: `mainnet.base.org`, falling back to `base-rpc.publicnode.com` (batched JSON-RPC) |
+| Fast activity scan (transfers/history, domain-restricted frontend key) | Alchemy Base API |
 | Full transaction history, internal ETH transfers, NFT transfers | Blockscout legacy `base.blockscout.com/api` (big pages, CORS *, no key); `api/v2` transactions as fallback |
 | ERC-20 transfers with decoded method names, token balances, contract names | Blockscout `base.blockscout.com/api/v2` (`items_count=100`, cursor pagination) |
 | ENS names | `api.ensideas.com` |
@@ -92,8 +93,8 @@ marks history as *unknown, not zero*, and labels the score **partial**.
   by decoded names + selectors; NFT mints = NFTs born (zero address) to the wallet
   in a tx it sent or authorised. A detected floor, not a perfect protocol decode:
   swaps whose other leg went elsewhere or that the indexer never surfaced can be
-  missed. On the builder's own wallet this went **19 → 400 detected swaps**
-  (3,146 txs, 784 active days, 640 contracts), verified against live data.
+  missed. Detected counts are a labelled floor: the fast Alchemy scan can find
+  fewer swaps than the slower full-indexer route, and the site never inflates the number.
 - **Full score:** Transactions 25 (log, full ≈1,000) · Active days 20 (full ≈180) ·
   Wallet age 15 (full ≈2 years) · Unique contracts 15 (full ≈100) ·
   Action diversity 15 · Balance & tokens 10.
@@ -112,3 +113,7 @@ marks history as *unknown, not zero*, and labels the score **partial**.
 Unofficial, independent, fan-made tool. Not affiliated with, endorsed by, or connected
 to Base or Coinbase. Read-only public data only — no wallet connection, no sign-up, no
 donation ask. Not financial advice. Never paste a private key or seed phrase anywhere.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The builder's song, character art and the Base name/logo are not covered by the MIT license.
