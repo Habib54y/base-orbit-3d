@@ -2330,7 +2330,7 @@ $("#downloadCard").addEventListener("click",drawShareCard);
  panel.innerHTML='<div class="ch-head"><img src="novelp99.jpg" alt=""><div><b>Novelp99 AI</b><small>Base & crypto assistant · online</small></div>'
   +'<button class="ch-x" type="button" aria-label="Close">✕</button></div><div id="chMsgs"></div>'
   +'<div class="ch-chips">'+["BTC price?","ETH price?","What is Base?","Base gas?","My score?"].map(q=>'<button type="button">'+q+'</button>').join("")+'</div>'
-  +'<div class="ch-row"><input id="chIn" placeholder="Ask about crypto, Base, anything…" autocomplete="off"><button id="chSend" type="button">Send</button></div>'
+  +'<div class="ch-row"><input id="chIn" aria-label="Ask the Base Orbit assistant a question" placeholder="Ask about crypto, Base, anything…" autocomplete="off"><button id="chSend" type="button">Send</button></div>'
   +'<div class="ch-note">AI can make mistakes · live prices from CoinGecko · not financial advice</div>';
  document.body.append(btn,panel);
  const msgs=panel.querySelector("#chMsgs"), input=panel.querySelector("#chIn");
