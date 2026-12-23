@@ -19,6 +19,9 @@
 <meta name="twitter:title" content="Base Orbit 3D — Your Base Wallet, In Orbit">
 <meta name="twitter:description" content="A read-only 3D Base mainnet wallet activity tracker. Real onchain data, an original activity score and a DJ mascot. Base has no official points programme. Built by @Novelp99.">
 <meta name="twitter:image" content="https://habib54y.github.io/base-orbit-3d/og-thumbnail.jpg">
+<!-- Base Builder Code attribution (dashboard.base.org) -->
+<meta name="base:builder_code" content="bc_8xp7e7il">
+<meta name="base:data_suffix" content="0x62635f387870376537696c0b008021802180218021802180218021802180218021">
 <style>
 :root{
   --blue:#0000ff; --blue2:#2b4bff; --cyan:#38e1ff; --ice:#cfe6ff; --violet:#7c5cff;
@@ -782,11 +785,16 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
         <div class="orb">N</div><h3>The Builder</h3>
         <p>@Novelp99 built Base Orbit 3D. Based On Base 🟦 — follow along for what flies next.</p>
         <div class="go">X.COM/NOVELP99 &#8599;</div></a>
+      <a class="link-card glass reveal" data-fx="bounce" href="https://dashboard.base.org" target="_blank" rel="noopener noreferrer">
+        <div class="orb">&#128293;</div><h3>Base Builder Code</h3>
+        <p>Registered on the Base Dashboard. Builder code <code>bc_8xp7e7il</code> — onchain activity from this app is credited to its builder via the ERC-8021 data suffix.</p>
+        <div class="go">BC_8XP7E7IL &#8599;</div></a>
     </div>
   </section>
 
   <footer>
     <div class="big-credit">Built by <a href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">@Novelp99</a> 🟦</div>
+    <div style="margin-top:6px">Base Builder Code: <code>bc_8xp7e7il</code></div>
     <div><a href="https://www.base.org" target="_blank" rel="noopener noreferrer">base.org</a> &middot;
       <a href="https://x.com/base" target="_blank" rel="noopener noreferrer">@base on X</a> &middot;
       <a href="https://basescan.org" target="_blank" rel="noopener noreferrer">Basescan</a></div>
@@ -797,6 +805,17 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
 <div id="toast" role="status"></div>
 <script>
 "use strict";
+/* Base Builder Code (ERC-8021 attribution, dashboard.base.org).
+   This app is read-only and sends no transactions today; if a send
+   feature is ever added, append DATA_SUFFIX to its calldata (wagmi/viem
+   dataSuffix, or withBuilderCode below) so indexers credit this app. */
+const BUILDER_CODE="bc_8xp7e7il";
+const DATA_SUFFIX="0x62635f387870376537696c0b008021802180218021802180218021802180218021";
+const withBuilderCode=data=>{
+  const d=(data&&data!=="0x")?String(data):"0x";
+  return d.toLowerCase().endsWith(DATA_SUFFIX.slice(2))?d:d+DATA_SUFFIX.slice(2);
+};
+window.BASE_ORBIT_BUILDER={builderCode:BUILDER_CODE,dataSuffix:DATA_SUFFIX,withBuilderCode};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

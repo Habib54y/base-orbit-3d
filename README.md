@@ -107,6 +107,10 @@ marks history as *unknown, not zero*, and labels the score **partial**.
 - Base on X: https://x.com/base
 - Base official site: https://www.base.org
 - Builder: https://x.com/Novelp99
+- Base Builder Code: `bc_8xp7e7il` (ERC-8021 data suffix
+  `0x62635f387870376537696c0b008021802180218021802180218021802180218021`,
+  wired in `index.html` as `BUILDER_CODE` / `DATA_SUFFIX` / `withBuilderCode()`;
+  the app is read-only today, so any future transaction feature must append it)
 
 ## Disclaimer
 
