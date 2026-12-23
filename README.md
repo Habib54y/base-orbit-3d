@@ -8,11 +8,19 @@
 
 A read-only, 3D, music-driven **Base mainnet (chain 8453) wallet activity tracker**.
 One self-contained `index.html`: no libraries, no CDN, no build step, no sign-up,
-**no wallet connection, ever**. Drop it on GitHub Pages (or open the file) and it works.
+**no wallet connection needed to scan** (optional connect only for the builder-code tx). Drop it on GitHub Pages (or open the file) and it works.
 
 > **Honest first:** Base has **no official points or airdrop programme**. Anyone showing
 > you "Base points" invented them. The 0–100 score here is our own, fully documented
 > activity score. It earns nothing and predicts nothing.
+
+## Builder-code transaction
+
+The **Send Builder Tx** section connects a wallet (`window.ethereum`, switches to
+Base chain 8453) and sends a **0 ETH self-transaction** whose calldata is the
+ERC-8021 data suffix for builder code `bc_8xp7e7il`. Small Base gas applies.
+The resulting tx hash + Basescan link are shown with a copy button for Base
+Dashboard submission. No seed phrase is ever asked for.
 
 ## What it does
 
@@ -108,7 +116,7 @@ marks history as *unknown, not zero*, and labels the score **partial**.
 - Base official site: https://www.base.org
 - Builder: https://x.com/Novelp99
 - Base Builder Code: `bc_8xp7e7il` (ERC-8021 data suffix
-  `0x62635f387870376537696c0b008021802180218021802180218021802180218021`,
+  `0x62635f387870376537696c0b008021802180218021802180218021802180218021802180218021`,
   wired in `index.html` as `BUILDER_CODE` / `DATA_SUFFIX` / `withBuilderCode()`;
   the app is read-only today, so any future transaction feature must append it)
 
