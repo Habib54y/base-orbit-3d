@@ -17,8 +17,12 @@ One self-contained `index.html`: no libraries, no CDN, no build step, no sign-up
 ## Builder-code transaction
 
 The **Send Builder Tx** section connects a wallet (`window.ethereum`, switches to
-Base chain 8453) and sends a **0 ETH self-transaction** whose calldata is the
-ERC-8021 data suffix for builder code `bc_8xp7e7il`. Small Base gas applies.
+Base chain 8453) and sends a **0 ETH transaction to the burn address**
+(`0x000000000000000000000000000000000000dEaD`, explicit gas 50000, with
+fallbacks) whose calldata is the ERC-8021 data suffix for builder code
+`bc_8xp7e7il`. The burn address is used because sending calldata to your own
+smart-wallet account can revert; value is 0, so nothing is burned. Small Base
+gas applies.
 The resulting tx hash + Basescan link are shown with a copy button for Base
 Dashboard submission. No seed phrase is ever asked for.
 
