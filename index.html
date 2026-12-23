@@ -785,52 +785,25 @@ footer{color:#c7d6ff;font-size:14.5px;line-height:1.85}
         <div class="orb">N</div><h3>The Builder</h3>
         <p>@Novelp99 built Base Orbit 3D. Based On Base 🟦 — follow along for what flies next.</p>
         <div class="go">X.COM/NOVELP99 &#8599;</div></a>
-      <a class="link-card glass reveal" data-fx="bounce" href="https://dashboard.base.org" target="_blank" rel="noopener noreferrer">
-        <div class="orb">&#128293;</div><h3>Base Builder Code</h3>
-        <p>Registered on the Base Dashboard. Builder code <code>bc_8xp7e7il</code> — onchain activity from this app is credited to its builder via the ERC-8021 data suffix.</p>
-        <div class="go">BC_8XP7E7IL &#8599;</div></a>
     </div>
   </section>
 
-  <section style="margin-top:34px" id="builder-tx">
-    <div class="kicker">Base Builder Code</div>
-    <h2 class="sec-title">Send Builder Tx</h2>
-    <div class="glass" style="border-radius:24px;padding:22px">
-      <p style="margin:0 0 10px;line-height:1.6">Connect your wallet and send a <b>0 ETH transaction</b> on Base to the burn address (<code>0x000…dEaD</code>) carrying this app's builder-code data suffix (<code>bc_8xp7e7il</code>). You get a real transaction hash to submit on the Base Dashboard.</p>
-      <p style="margin:0 0 16px;opacity:.85">⚠️ Small gas fee in ETH on Base applies (usually a few cents). No ETH is sent — value is 0, only gas, so nothing is burned. (Sending the data to your own smart-wallet address can revert, which is why the burn address is used.) Never enter your seed phrase anywhere.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn cyan" id="bt-connect" type="button" style="padding:13px 20px">Connect Wallet</button>
-        <button class="btn" id="bt-send" type="button" disabled style="padding:13px 20px">Send Builder Tx (0 ETH)</button>
-      </div>
-      <p id="bt-status" role="status" style="margin:14px 0 0;word-break:break-all;line-height:1.6"></p>
-      <div id="bt-result" style="display:none;margin-top:14px">
-        <div style="font-weight:900;margin-bottom:6px">Transaction hash</div>
-        <code id="bt-hash" style="word-break:break-all;display:block;line-height:1.6"></code>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn ghost" id="bt-copy" type="button" style="padding:11px 18px">Copy Hash</button>
-          <a class="btn ghost" id="bt-scan" href="#" target="_blank" rel="noopener noreferrer" style="padding:11px 18px;text-decoration:none;display:inline-block">View on Basescan ↗</a>
-          <a class="btn ghost" href="https://dashboard.base.org" target="_blank" rel="noopener noreferrer" style="padding:11px 18px;text-decoration:none;display:inline-block">Open Base Dashboard ↗</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <footer>
     <div class="big-credit">Built by <a href="https://x.com/Novelp99" target="_blank" rel="noopener noreferrer">@Novelp99</a> 🟦</div>
-    <div style="margin-top:6px">Base Builder Code: <code>bc_8xp7e7il</code></div>
     <div><a href="https://www.base.org" target="_blank" rel="noopener noreferrer">base.org</a> &middot;
       <a href="https://x.com/base" target="_blank" rel="noopener noreferrer">@base on X</a> &middot;
       <a href="https://basescan.org" target="_blank" rel="noopener noreferrer">Basescan</a></div>
-    <p style="max-width:720px;margin:12px auto 0">Base Orbit 3D is an unofficial, independent fan-made tool. It is not affiliated with, endorsed by, or connected to Base or Coinbase. Read-only public data, plus an optional wallet connect only for the 0 ETH builder-code transaction above. No sign-up, no donation ask. Not financial advice. Base has no official points or airdrop programme; the activity score here is ours alone and promises nothing.</p>
+    <p style="max-width:720px;margin:12px auto 0">Base Orbit 3D is an unofficial, independent fan-made tool. It is not affiliated with, endorsed by, or connected to Base or Coinbase. Read-only public data. No wallet connection, no sign-up, no donation ask. Not financial advice. Base has no official points or airdrop programme; the activity score here is ours alone and promises nothing.</p>
   </footer>
 </div>
 </div>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-/* Base Builder Code (ERC-8021 attribution, dashboard.base.org).
-   Optional 0 ETH builder tx below sends DATA_SUFFIX as calldata so
-   indexers credit this app; withBuilderCode appends it to any calldata. */
+/* Base Builder Code (ERC-8021 attribution) — internal config only,
+   not shown in the UI. withBuilderCode appends the suffix to any
+   future transaction calldata so indexers credit this app. */
 const BUILDER_CODE="bc_8xp7e7il";
 const DATA_SUFFIX="0x62635f387870376537696c0b008021802180218021802180218021802180218021802180218021";
 const withBuilderCode=data=>{
@@ -840,90 +813,6 @@ const withBuilderCode=data=>{
 window.BASE_ORBIT_BUILDER={builderCode:BUILDER_CODE,dataSuffix:DATA_SUFFIX,withBuilderCode};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 
-/* ---------- Builder-code transaction (0 ETH tx with data suffix) ----------
-   Recipient is the burn address, NOT the sender: sending calldata to your
-   own smart-wallet account (e.g. SafePal) hits its fallback and reverts
-   (execution reverted, code 3). The burn address has no code, so the
-   0 ETH call always succeeds and the suffix is recorded in calldata. */
-(function(){
-  const BASE_CHAIN="0x2105"; // 8453
-  const BURN="0x000000000000000000000000000000000000dEaD";
-  const GAS="0xc350"; // explicit 50000 — some wallets mis-estimate calldata txs
-  let account=null;
-  const st=()=>$("#bt-status");
-  const setStatus=t=>{const e=st(); if(e) e.textContent=t;};
-  async function ensureBase(){
-    const chain=await window.ethereum.request({method:"eth_chainId"});
-    if(chain!==BASE_CHAIN){
-      try{ await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:BASE_CHAIN}]}); }
-      catch(e){
-        if(e&&e.code===4902){
-          await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:BASE_CHAIN,chainName:"Base",nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:["https://mainnet.base.org"],blockExplorerUrls:["https://basescan.org"]}]});
-        } else throw e;
-      }
-    }
-  }
-  async function connect(){
-    if(!window.ethereum){ setStatus("No wallet found. Open this page in a wallet browser (Coinbase Wallet / MetaMask) and tap Connect again."); return null; }
-    const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
-    account=accounts&&accounts[0];
-    if(!account) throw new Error("No account returned");
-    await ensureBase();
-    $("#bt-connect").textContent="Connected: "+account.slice(0,6)+"…"+account.slice(-4);
-    $("#bt-send").disabled=false;
-    setStatus("Wallet connected on Base. Tap Send Builder Tx — your wallet will ask you to confirm (0 ETH + small gas).");
-    return account;
-  }
-  const bc=$("#bt-connect"), bs=$("#bt-send");
-  if(bc) bc.addEventListener("click",async()=>{ bc.disabled=true; try{ await connect(); }catch(e){ setStatus("Connect failed: "+(e&&e.message?e.message:e)); } finally{ bc.disabled=false; } });
-  if(bs) bs.addEventListener("click",async()=>{
-    bs.disabled=true;
-    try{
-      if(!account) await connect();
-      if(!account) return;
-      await ensureBase();
-      /* Attempt order: burn + explicit gas → burn, wallet-estimated gas
-         (for wallets that reject the gas field) → zero address + gas.
-         A user rejection (4001) stops immediately — never re-prompt. */
-      const attempts=[
-        {from:account,to:BURN,value:"0x0",data:DATA_SUFFIX,gas:GAS},
-        {from:account,to:BURN,value:"0x0",data:DATA_SUFFIX},
-        {from:account,to:"0x0000000000000000000000000000000000000000",value:"0x0",data:DATA_SUFFIX,gas:GAS}
-      ];
-      let hash=null,lastErr=null;
-      for(let i=0;i<attempts.length;i++){
-        setStatus(i===0?"Waiting for wallet confirmation…":"First try failed — retrying another way, please confirm in your wallet…");
-        try{ hash=await window.ethereum.request({method:"eth_sendTransaction",params:[attempts[i]]}); break; }
-        catch(e){
-          lastErr=e;
-          if(e&&(e.code===4001||/reject|denied|cancel/i.test(e.message||""))) throw e;
-        }
-      }
-      if(!hash) throw lastErr||new Error("Transaction failed");
-      $("#bt-hash").textContent=hash;
-      $("#bt-scan").href="https://basescan.org/tx/"+hash;
-      $("#bt-result").style.display="block";
-      setStatus("✅ Sent! Copy the hash below and submit it on the Base Dashboard.");
-      try{ localStorage.setItem("baseOrbitBuilderTx",hash); }catch(e){}
-    }catch(e){ setStatus("Transaction failed or rejected: "+(e&&e.message?e.message:e)); }
-    finally{ bs.disabled=false; }
-  });
-  const cp=$("#bt-copy");
-  if(cp) cp.addEventListener("click",async()=>{
-    const h=$("#bt-hash").textContent.trim(); if(!h) return;
-    try{ await navigator.clipboard.writeText(h); cp.textContent="Copied ✓"; setTimeout(()=>cp.textContent="Copy Hash",1800); }
-    catch(e){ setStatus("Copy failed — long-press the hash to copy it manually."); }
-  });
-  try{
-    const saved=localStorage.getItem("baseOrbitBuilderTx");
-    if(saved&&/^0x[0-9a-fA-F]{64}$/.test(saved)){
-      $("#bt-hash").textContent=saved;
-      $("#bt-scan").href="https://basescan.org/tx/"+saved;
-      $("#bt-result").style.display="block";
-      setStatus("Last builder tx hash from this device is shown below.");
-    }
-  }catch(e){}
-})();
 
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
